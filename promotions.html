@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RAID | Акции и скидки</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        /* стили такие же, как в вашем оригинальном promotions.html */
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            background-color: #0a0a12;
+            font-family: 'Inter', sans-serif;
+            color: #f0f0f0;
+            line-height: 1.5;
+        }
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: #10101a; }
+        ::-webkit-scrollbar-thumb { background: #6d28d9; border-radius: 8px; }
+        .container { max-width: 1280px; margin: 0 auto; padding: 0 24px; }
+
+        .header {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            background: rgba(10, 10, 18, 0.85);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid rgba(109, 40, 217, 0.3);
+            padding: 16px 0;
+        }
+        .header-content {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 16px;
+        }
+        .logo {
+            font-size: 28px;
+            font-weight: 800;
+            background: linear-gradient(135deg, #a855f7, #ec4899, #06b6d4);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            text-transform: uppercase;
+        }
+        .logo span { font-weight: 300; background: none; color: #fff; font-size: 22px; }
+        .search-profile {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .search-profile .icon-btn {
+            background: none;
+            border: none;
+            color: #e2e2e6;
+            font-size: 20px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .search-profile .icon-btn:hover { color: #c084fc; transform: scale(1.05); }
+        .nav {
+            display: flex;
+            gap: 32px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+        .nav a, .nav button {
+            background: none;
+            border: none;
+            color: #e2e2e6;
+            font-weight: 500;
+            font-size: 15px;
+            cursor: pointer;
+            font-family: inherit;
+            text-decoration: none;
+            transition: 0.2s;
+        }
+        .nav a:hover, .nav button:hover { color: #c084fc; text-shadow: 0 0 4px #a855f7; }
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+        .header-right button {
+            background: none;
+            border: none;
+            color: #e2e2e6;
+            font-size: 15px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .header-right button:hover { color: #c084fc; text-shadow: 0 0 4px #a855f7; }
+        .promo-hero {
+            padding: 60px 0 40px;
+            background: radial-gradient(circle at 20% 30%, #0f0f1c, #05050a);
+            text-align: center;
+        }
+        .promo-hero h1 { font-size: 48px; font-weight: 800; background: linear-gradient(135deg, #fff, #c084fc); -webkit-background-clip: text; background-clip: text; color: transparent; margin-bottom: 16px; }
+        .promo-hero p { color: #b9b9cf; font-size: 18px; }
+        .promo-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 40px;
+            margin: 50px 0 70px;
+        }
+        .promo-card {
+            background: rgba(20,20,32,0.6);
+            backdrop-filter: blur(4px);
+            border-radius: 32px;
+            padding: 24px;
+            border: 1px solid rgba(109,40,217,0.4);
+            transition: 0.3s;
+            text-align: center;
+        }
+        .promo-card:hover { transform: translateY(-8px); border-color: #a855f7; box-shadow: 0 18px 35px -12px rgba(168,85,247,0.4); }
+        .promo-icon {
+            font-size: 48px;
+            color: #facc15;
+            margin-bottom: 20px;
+        }
+        .promo-card h3 { font-size: 28px; margin-bottom: 16px; color: #c084fc; }
+        .promo-discount {
+            font-size: 36px;
+            font-weight: 800;
+            color: #facc15;
+            margin: 16px 0;
+        }
+        .promo-card p { color: #b9b9cf; margin-bottom: 24px; }
+        .promo-btn {
+            background: linear-gradient(95deg, #6d28d9, #c026d3);
+            border: none;
+            padding: 12px 28px;
+            border-radius: 60px;
+            font-weight: 600;
+            color: white;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+        .promo-btn:hover { background: #a855f7; transform: scale(1.02); }
+        .footer {
+            padding: 50px 0 30px;
+            border-top: 1px solid #1f1f2e;
+            margin-top: 30px;
+        }
+        .footer-grid {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            gap: 32px;
+        }
+        .footer-col h4 { margin-bottom: 16px; font-size: 18px; }
+        .footer-col p, .footer-col a { color: #9ca3af; text-decoration: none; font-size: 14px; display: block; margin: 8px 0; }
+        .socials i { font-size: 22px; margin-right: 20px; cursor: pointer; }
+        .copyright { text-align: center; padding-top: 40px; color: #5b5b78; font-size: 13px; }
+        .toast-notify {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            background: #1f1b2e;
+            backdrop-filter: blur(16px);
+            padding: 12px 24px;
+            border-radius: 50px;
+            color: #c084fc;
+            font-weight: 500;
+            border-left: 4px solid #ec4899;
+            z-index: 200;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.4);
+            animation: fadeUp 0.3s ease;
+        }
+        @keyframes fadeUp { from { opacity:0; transform:translateY(20px); } to { opacity:1; transform:translateY(0); } }
+        @media (max-width:800px) {
+            .promo-hero h1 { font-size: 32px; }
+            .promo-card h3 { font-size: 24px; }
+        }
+    </style>
+</head>
+<body>
+<script>
+    if(!localStorage.getItem('raidUser')) {
+        window.location.href = 'index.html';
+    }
+    const currentUser = JSON.parse(localStorage.getItem('raidUser'));
+    const isAdmin = currentUser.login === 'admin';
+</script>
+
+<header class="header">
+    <div class="container header-content">
+        <div class="logo">RAID<span> | figures</span></div>
+        <div class="search-profile">
+            <button class="icon-btn" id="searchBtn"><i class="fas fa-search"></i></button>
+            <button class="icon-btn" id="profileIcon"><i class="fas fa-user-astronaut"></i></button>
+        </div>
+        <div class="nav">
+            <a href="index.html">Главная</a>
+            <a href="catalog.html">Каталог</a>
+            <a href="collections.html">Коллекции</a>
+            <a href="about.html">О нас</a>
+        </div>
+        <div class="header-right" id="headerRight"></div>
+    </div>
+</header>
+
+<main>
+    <div class="container">
+        <div class="promo-hero">
+            <h1>🔥 Акции и скидки 🔥</h1>
+            <p>Успейте приобрести любимые фигурки по специальным ценам</p>
+        </div>
+        <div id="promoGrid" class="promo-grid"></div>
+    </div>
+</main>
+
+<footer class="footer">
+    <div class="container">
+        <div class="footer-grid">
+            <div class="footer-col"><h4>RAID Figures</h4><p>Магазин коллекционных фигурок</p><div class="socials"><i class="fab fa-discord"></i><i class="fab fa-telegram"></i><i class="fab fa-instagram"></i><i class="fab fa-x-twitter"></i></div></div>
+            <div class="footer-col"><h4>Магазин</h4><a href="catalog.html">Каталог</a><a href="promotions.html">Акции</a><a href="preorders.html">Предзаказы</a><a href="raidclub.html">Raid-клуб</a></div>
+            <div class="footer-col"><h4>Поддержка</h4><a href="returns.html">Возврат</a><a href="FAQ.html">FAQ</a></div>
+            <div class="footer-col"><h4>Контакты</h4><p><i class="fas fa-phone-alt"></i> +7 (800) 555-35-35</p><p><i class="fas fa-envelope"></i> raidfigures@gmail.com</p></div>
+        </div>
+        <div class="copyright">© 2025 RAID Figures — коллекционируй легенды.</div>
+    </div>
+</footer>
+
+<script>
+    let promotions = [];
+
+    function loadPromotions() {
+        const stored = localStorage.getItem('admin_promotions');
+        if(stored) {
+            try {
+                promotions = JSON.parse(stored);
+                if(!Array.isArray(promotions)) throw new Error();
+            } catch(e) { promotions = []; }
+        }
+        if(!promotions || promotions.length === 0) {
+            // Данные по умолчанию (синхрон с админкой)
+            promotions = [
+                { id: 1, name: "Скидка 20% на The Witcher", discount: "-20%", description: "Все фигурки по вселенной Ведьмака со скидкой 20% при покупке от 2 штук", category: "The Witcher 3" },
+                { id: 2, name: "Киберпанк выходного дня", discount: "-15%", description: "Скидка 15% на всю коллекцию Cyberpunk по выходным", category: "Cyberpunk 2077" },
+                { id: 3, name: "Подарок при заказе от 10 000 ₽", discount: "🎁", description: "При заказе на сумму от 10 000 ₽ – эксклюзивный стикер-пак RAID", category: "all" },
+                { id: 4, name: "Новинки месяца", discount: "-10%", description: "Скидка 10% на все товары, поступившие в этом месяце", category: "new" }
+            ];
+            localStorage.setItem('admin_promotions', JSON.stringify(promotions));
+        }
+        renderPromotions();
+    }
+
+    function renderPromotions() {
+        const container = document.getElementById('promoGrid');
+        container.innerHTML = '';
+        promotions.forEach(promo => {
+            const card = document.createElement('div');
+            card.className = 'promo-card';
+            card.innerHTML = `
+                <div class="promo-icon"><i class="fas fa-tags"></i></div>
+                <h3>${escapeHtml(promo.name)}</h3>
+                <div class="promo-discount">${escapeHtml(promo.discount)}</div>
+                <p>${escapeHtml(promo.description)}</p>
+                <button class="promo-btn" data-category="${escapeHtml(promo.category)}">Перейти в каталог</button>
+            `;
+            const btn = card.querySelector('.promo-btn');
+            btn.addEventListener('click', () => {
+                const category = btn.dataset.category;
+                if(category === 'all') window.location.href = 'catalog.html';
+                else if(category === 'new') window.location.href = 'catalog.html';
+                else window.location.href = `catalog.html?filter=${encodeURIComponent(category)}`;
+            });
+            container.appendChild(card);
+        });
+    }
+
+    function escapeHtml(str) {
+        if(!str) return '';
+        return str.replace(/[&<>]/g, function(m) {
+            if(m === '&') return '&amp;';
+            if(m === '<') return '&lt;';
+            if(m === '>') return '&gt;';
+            return m;
+        });
+    }
+
+    function showToast(msg) {
+        const existing = document.querySelector('.toast-notify');
+        if(existing) existing.remove();
+        const toast = document.createElement('div');
+        toast.className = 'toast-notify';
+        toast.innerHTML = `<i class="fas fa-info-circle"></i> ${msg}`;
+        document.body.appendChild(toast);
+        setTimeout(() => toast.remove(), 2500);
+    }
+
+    // Навигация
+    document.getElementById('searchBtn')?.addEventListener('click', () => showToast("🔍 Поиск скоро появится"));
+    document.getElementById('profileIcon')?.addEventListener('click', () => window.location.href = 'profile.html');
+
+    const user = localStorage.getItem('raidUser');
+    if(user) {
+        const headerRight = document.getElementById('headerRight');
+        let rightHtml = `<button id="logoutBtnPromo">Выйти</button>`;
+        if(isAdmin) {
+            rightHtml = `<a href="admin.html" style="margin-right: 12px; color:#c084fc; text-decoration: none;">Admin</a> ${rightHtml}`;
+        }
+        headerRight.innerHTML = rightHtml;
+        document.getElementById('logoutBtnPromo')?.addEventListener('click', () => {
+            localStorage.removeItem('raidUser');
+            window.location.href = 'index.html';
+        });
+    } else {
+        document.getElementById('headerRight').innerHTML = `<button id="showLoginBtnPromo">Войти</button>`;
+        document.getElementById('showLoginBtnPromo')?.addEventListener('click', () => {
+            showToast("Пожалуйста, войдите через главную страницу");
+            window.location.href = 'index.html';
+        });
+    }
+
+    loadPromotions();
+</script>
+</body>
+</html>

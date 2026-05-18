@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>RAID | Возврат товара</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            background-color: #0a0a12;
+            font-family: 'Inter', sans-serif;
+            color: #f0f0f0;
+            line-height: 1.5;
+        }
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: #10101a; }
+        ::-webkit-scrollbar-thumb { background: #6d28d9; border-radius: 8px; }
+        .container { max-width: 1280px; margin: 0 auto; padding: 0 24px; }
+
+        .header {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            background: rgba(10, 10, 18, 0.85);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid rgba(109, 40, 217, 0.3);
+            padding: 16px 0;
+        }
+        .header-content {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 16px;
+        }
+        .logo {
+            font-size: 28px;
+            font-weight: 800;
+            background: linear-gradient(135deg, #a855f7, #ec4899, #06b6d4);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            text-transform: uppercase;
+        }
+        .logo span { font-weight: 300; background: none; color: #fff; font-size: 22px; }
+        .nav {
+            display: flex;
+            gap: 32px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+        .nav a, .nav button {
+            text-decoration: none;
+            color: #e2e2e6;
+            font-weight: 500;
+            background: none;
+            border: none;
+            font-size: 15px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .nav a:hover, .nav button:hover { color: #c084fc; }
+        .header-icons { display: flex; gap: 20px; align-items: center; }
+        .icon-btn {
+            background: none;
+            border: none;
+            color: #e2e2e6;
+            font-size: 22px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .icon-btn:hover { color: #c084fc; transform: scale(1.05); }
+
+        .return-hero {
+            padding: 60px 0 30px;
+            text-align: center;
+        }
+        .return-hero h1 {
+            font-size: 48px;
+            font-weight: 800;
+            background: linear-gradient(135deg, #fff, #c084fc);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            margin-bottom: 16px;
+        }
+        .return-hero h1 i {
+            background: none;
+            -webkit-background-clip: unset;
+            color: #facc15;
+            margin-right: 12px;
+        }
+        .return-hero p {
+            color: #b9b9cf;
+            font-size: 18px;
+            max-width: 700px;
+            margin: 0 auto;
+        }
+        .return-grid {
+            display: grid;
+            grid-template-columns: 1fr 1.2fr;
+            gap: 40px;
+            margin: 40px 0 70px;
+        }
+        @media (max-width: 900px) {
+            .return-grid { grid-template-columns: 1fr; }
+        }
+        .info-card {
+            background: rgba(20,20,32,0.6);
+            backdrop-filter: blur(4px);
+            border-radius: 32px;
+            padding: 28px;
+            border: 1px solid rgba(109,40,217,0.4);
+        }
+        .info-card h3 {
+            font-size: 24px;
+            margin-bottom: 20px;
+            color: #c084fc;
+            border-left: 3px solid #a855f7;
+            padding-left: 16px;
+        }
+        .rule-item {
+            margin-bottom: 20px;
+            display: flex;
+            gap: 12px;
+            align-items: flex-start;
+        }
+        .rule-icon {
+            flex-shrink: 0;
+            width: 32px;
+            height: 32px;
+            background: rgba(168,85,247,0.2);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #facc15;
+        }
+        .rule-text strong {
+            display: block;
+            margin-bottom: 4px;
+        }
+        .form-group {
+            margin-bottom: 20px;
+        }
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #c084fc;
+            font-weight: 500;
+        }
+        .form-group input, .form-group select, .form-group textarea {
+            width: 100%;
+            padding: 12px 16px;
+            border-radius: 28px;
+            border: 1px solid #2d2d44;
+            background: #0f0f1a;
+            color: white;
+            font-family: inherit;
+        }
+        .file-label {
+            display: inline-block;
+            background: rgba(168,85,247,0.2);
+            padding: 10px 20px;
+            border-radius: 40px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .file-label:hover {
+            background: #6d28d9;
+        }
+        .file-name {
+            margin-left: 12px;
+            font-size: 13px;
+            color: #8b8baa;
+        }
+        .btn-primary {
+            background: linear-gradient(95deg, #6d28d9, #c026d3);
+            border: none;
+            padding: 14px 24px;
+            border-radius: 60px;
+            font-weight: 600;
+            color: white;
+            cursor: pointer;
+            width: 100%;
+            transition: 0.3s;
+        }
+        .btn-primary:hover {
+            background: #a855f7;
+            transform: scale(1.02);
+        }
+        .footer {
+            padding: 50px 0 30px;
+            border-top: 1px solid #1f1f2e;
+            margin-top: 30px;
+        }
+        .footer-grid {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            gap: 32px;
+        }
+        .footer-col h4 { margin-bottom: 16px; font-size: 18px; }
+        .footer-col p, .footer-col a { color: #9ca3af; text-decoration: none; font-size: 14px; display: block; margin: 8px 0; }
+        .socials i { font-size: 22px; margin-right: 20px; cursor: pointer; }
+        .copyright { text-align: center; padding-top: 40px; color: #5b5b78; font-size: 13px; }
+        .toast-notify {
+            position: fixed; bottom: 30px; right: 30px;
+            background: #1f1b2e; backdrop-filter: blur(16px);
+            padding: 12px 24px; border-radius: 50px; color: #c084fc;
+            border-left: 4px solid #ec4899; z-index: 300;
+            animation: fadeUp 0.3s ease;
+        }
+        @keyframes fadeUp { from { opacity:0; transform:translateY(20px); } to { opacity:1; transform:translateY(0); } }
+    </style>
+</head>
+<body>
+<script>
+    if(!localStorage.getItem('raidUser')) window.location.href = 'index.html';
+</script>
+
+<header class="header">
+    <div class="container header-content">
+        <div class="logo">RAID<span> | figures</span></div>
+        <div class="nav">
+            <a href="index.html">Главная</a>
+            <a href="catalog.html">Каталог</a>
+            <a href="preorders.html">Предзаказы</a>
+            <a href="promotions.html">Акции</a>
+            <a href="raidclub.html">Raid-клуб</a>
+            <button id="logoutBtn" style="background:none; border:none; color:#e2e2e6; font-weight:500;">Выйти</button>
+        </div>
+        <div class="header-icons">
+            <button class="icon-btn" id="profileIcon"><i class="fas fa-user-astronaut"></i></button>
+        </div>
+    </div>
+</header>
+
+<main>
+    <div class="container">
+        <div class="return-hero">
+            <h1><i class="fas fa-exchange-alt"></i> Возврат товара</h1>
+            <p>Оформите заявку на возврат – мы рассмотрим её в течение 3 рабочих дней</p>
+        </div>
+        <div class="return-grid">
+            <!-- Левая колонка – правила возврата -->
+            <div class="info-card">
+                <h3><i class="fas fa-gavel"></i> Условия возврата</h3>
+                <div class="rule-item">
+                    <div class="rule-icon"><i class="fas fa-clock"></i></div>
+                    <div class="rule-text"><strong>Срок возврата</strong>14 дней с момента получения товара</div>
+                </div>
+                <div class="rule-item">
+                    <div class="rule-icon"><i class="fas fa-box"></i></div>
+                    <div class="rule-text"><strong>Товар должен быть в заводской упаковке</strong>не вскрыт, без следов использования</div>
+                </div>
+                <div class="rule-item">
+                    <div class="rule-icon"><i class="fas fa-receipt"></i></div>
+                    <div class="rule-text"><strong>Чек или номер заказа обязателен</strong> для идентификации покупки</div>
+                </div>
+                <div class="rule-item">
+                    <div class="rule-icon"><i class="fas fa-truck"></i></div>
+                    <div class="rule-text"><strong>Возврат денег</strong> осуществляется на ту же карту/кошелёк в течение 10 дней</div>
+                </div>
+                <div class="rule-item">
+                    <div class="rule-icon"><i class="fas fa-stamp"></i></div>
+                    <div class="rule-text"><strong>Предзаказы возврату не подлежат</strong> (кроме случаев брака)</div>
+                </div>
+            </div>
+
+            <!-- Правая колонка – форма возврата -->
+            <div class="info-card">
+                <h3><i class="fas fa-pen-alt"></i> Заполните форму</h3>
+                <form id="returnForm">
+                    <div class="form-group">
+                        <label>Номер заказа *</label>
+                        <input type="text" id="orderNumber" placeholder="Например: 1744567890123" required>
+                        <small style="color:#8b8baa; display:block; margin-top:6px;">Укажите числовой ID заказа из истории заказов в личном кабинете</small>
+                    </div>
+                    <div class="form-group">
+                        <label>Ваш Email *</label>
+                        <input type="email" id="returnEmail" placeholder="example@mail.com" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Причина возврата *</label>
+                        <select id="returnReason" required>
+                            <option value="Брак/дефект">Брак/дефект</option>
+                            <option value="Не подошёл размер/внешний вид">Не подошёл размер/внешний вид</option>
+                            <option value="Товар не соответствует описанию">Товар не соответствует описанию</option>
+                            <option value="Ошибка в заказе">Ошибка в заказе</option>
+                            <option value="Другое">Другое</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Комментарий</label>
+                        <textarea id="returnComment" rows="3" placeholder="Подробно опишите проблему..."></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label>Фото (опционально)</label>
+                        <input type="file" id="returnPhoto" accept="image/*" style="display: none;">
+                        <div class="file-label" id="uploadPhotoLabel"><i class="fas fa-camera"></i> Прикрепить фото</div>
+                        <span id="photoFileName" class="file-name">Файл не выбран</span>
+                    </div>
+                    <button type="submit" class="btn-primary">Отправить заявку <i class="fas fa-paper-plane"></i></button>
+                </form>
+            </div>
+        </div>
+    </div>
+</main>
+
+<footer class="footer">
+    <div class="container">
+        <div class="footer-grid">
+            <div class="footer-col"><h4>RAID Figures</h4><p>Магазин коллекционных фигурок</p><div class="socials"><i class="fab fa-discord"></i><i class="fab fa-telegram"></i><i class="fab fa-instagram"></i><i class="fab fa-x-twitter"></i></div></div>
+            <div class="footer-col"><h4>Магазин</h4><a href="catalog.html">Каталог</a><a href="preorders.html">Предзаказы</a><a href="promotions.html">Акции</a><a href="raidclub.html">Raid-клуб</a></div>
+            <div class="footer-col"><h4>Поддержка</h4><a href="returns.html">Возврат</a><a href="FAQ.html">FAQ</a></div>
+            <div class="footer-col"><h4>Контакты</h4><p><i class="fas fa-phone-alt"></i> +7 (800) 555-35-35</p><p><i class="fas fa-envelope"></i> raidfigures@gmail.com</p></div>
+        </div>
+        <div class="copyright">© 2025 RAID Figures — коллекционируй легенды.</div>
+    </div>
+</footer>
+
+<script>
+    let currentUser = null;
+
+    function loadUser() {
+        const userStr = localStorage.getItem('raidUser');
+        if(!userStr) window.location.href = 'index.html';
+        currentUser = JSON.parse(userStr);
+    }
+
+    function showToast(msg) {
+        const existing = document.querySelector('.toast-notify');
+        if(existing) existing.remove();
+        const toast = document.createElement('div');
+        toast.className = 'toast-notify';
+        toast.innerHTML = `<i class="fas fa-info-circle"></i> ${msg}`;
+        document.body.appendChild(toast);
+        setTimeout(() => toast.remove(), 2500);
+    }
+
+    // Проверка, принадлежит ли заказ пользователю
+    function isOrderBelongsToUser(orderNumber) {
+        const orders = JSON.parse(localStorage.getItem('raidOrders') || '[]');
+        const userOrders = orders.filter(o => o.userLogin === currentUser.login);
+        const orderId = Number(orderNumber);
+        if(isNaN(orderId)) return false;
+        return userOrders.some(o => o.id === orderId);
+    }
+
+    // Сохранение заявки в localStorage (не отображаем на странице)
+    function saveReturnToStorage(returnData) {
+        const allReturns = JSON.parse(localStorage.getItem('raidReturns') || '[]');
+        allReturns.push(returnData);
+        localStorage.setItem('raidReturns', JSON.stringify(allReturns));
+    }
+
+    // Отправка заявки на почту raidfigures@gmail.com через FormSubmit
+    async function sendReturnEmail(orderNumber, email, reason, comment, photoBase64, userName) {
+        const endpoint = 'https://formsubmit.co/ajax/raidfigures@gmail.com';
+        const message = `
+            Новая заявка на возврат от пользователя ${userName} (логин: ${currentUser.login}):
+
+            Номер заказа: ${orderNumber}
+            Email для связи: ${email}
+            Причина: ${reason}
+            Комментарий: ${comment || '—'}
+            Фото приложено: ${photoBase64 ? 'Да (вложения не поддерживаются, но пользователь прикрепил файл)' : 'Нет'}
+
+            Дата заявки: ${new Date().toLocaleString()}
+        `;
+        const payload = {
+            email: email,
+            message: message,
+            _subject: `[RAID] Возврат товара | Заказ ${orderNumber} | ${userName}`,
+            _captcha: 'false'
+        };
+        try {
+            const response = await fetch(endpoint, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            });
+            return response.ok;
+        } catch(e) {
+            console.warn('Ошибка отправки', e);
+            return false;
+        }
+    }
+
+    // Обработка формы
+    document.getElementById('returnForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const orderNumber = document.getElementById('orderNumber').value.trim();
+        const email = document.getElementById('returnEmail').value.trim();
+        const reason = document.getElementById('returnReason').value;
+        const comment = document.getElementById('returnComment').value.trim();
+        const photoFile = document.getElementById('returnPhoto').files[0];
+        
+        if(!orderNumber || !email) {
+            showToast("Заполните все обязательные поля");
+            return;
+        }
+        
+        // Проверка принадлежности заказа
+        if(!isOrderBelongsToUser(orderNumber)) {
+            showToast("Заказ с таким номером не найден или не принадлежит вам. Укажите числовой ID заказа из истории заказов.");
+            return;
+        }
+        
+        let photoBase64 = null;
+        if(photoFile) {
+            const reader = new FileReader();
+            reader.readAsDataURL(photoFile);
+            await new Promise(resolve => { reader.onload = () => { photoBase64 = reader.result; resolve(); }; });
+        }
+        
+        showToast("⏳ Отправка заявки...");
+        const sent = await sendReturnEmail(orderNumber, email, reason, comment, photoBase64, currentUser.login);
+        if(sent) {
+            const newReturn = {
+                id: Date.now(),
+                userLogin: currentUser.login,
+                orderNumber: orderNumber,
+                reason: reason,
+                comment: comment,
+                date: new Date().toISOString(),
+                status: "На рассмотрении"
+            };
+            saveReturnToStorage(newReturn);
+            // Сброс формы
+            document.getElementById('returnForm').reset();
+            document.getElementById('photoFileName').innerText = 'Файл не выбран';
+            showToast("✅ Заявка отправлена! Мы свяжемся с вами в ближайшее время.");
+        } else {
+            showToast("❌ Ошибка отправки. Попробуйте позже.");
+        }
+    });
+
+    // Отображение имени файла
+    document.getElementById('returnPhoto').addEventListener('change', (e) => {
+        const fileName = e.target.files[0]?.name || 'Файл не выбран';
+        document.getElementById('photoFileName').innerText = fileName;
+    });
+    document.getElementById('uploadPhotoLabel').addEventListener('click', () => {
+        document.getElementById('returnPhoto').click();
+    });
+
+    // Навигация: иконка профиля ведёт на основной профиль (profile.html)
+    document.getElementById('profileIcon')?.addEventListener('click', () => window.location.href = 'profile.html');
+    document.getElementById('logoutBtn')?.addEventListener('click', () => {
+        localStorage.removeItem('raidUser');
+        window.location.href = 'index.html';
+    });
+
+    loadUser();
+</script>
+</body>
+</html>

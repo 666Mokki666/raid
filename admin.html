@@ -1,0 +1,835 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RAID | Админ-панель</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            background-color: #0a0a12;
+            font-family: 'Inter', sans-serif;
+            color: #f0f0f0;
+            line-height: 1.5;
+        }
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: #10101a; }
+        ::-webkit-scrollbar-thumb { background: #6d28d9; border-radius: 8px; }
+        .container { max-width: 1400px; margin: 0 auto; padding: 0 24px; }
+
+        .header {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            background: rgba(10, 10, 18, 0.85);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid rgba(109, 40, 217, 0.3);
+            padding: 16px 0;
+        }
+        .header-content {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 16px;
+        }
+        .logo {
+            font-size: 28px;
+            font-weight: 800;
+            background: linear-gradient(135deg, #a855f7, #ec4899, #06b6d4);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            text-transform: uppercase;
+        }
+        .logo span { font-weight: 300; background: none; color: #fff; font-size: 22px; }
+        .nav {
+            display: flex;
+            gap: 32px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+        .nav a, .nav button {
+            background: none;
+            border: none;
+            color: #e2e2e6;
+            font-weight: 500;
+            font-size: 15px;
+            cursor: pointer;
+            text-decoration: none;
+            transition: 0.2s;
+        }
+        .nav a:hover, .nav button:hover { color: #c084fc; }
+        .header-icons { display: flex; gap: 20px; align-items: center; }
+        .icon-btn {
+            background: none;
+            border: none;
+            color: #e2e2e6;
+            font-size: 22px;
+            cursor: pointer;
+        }
+        .icon-btn:hover { color: #c084fc; transform: scale(1.05); }
+
+        .admin-hero {
+            padding: 40px 0 20px;
+            text-align: center;
+        }
+        .admin-hero h1 {
+            font-size: 48px;
+            font-weight: 800;
+            background: linear-gradient(135deg, #fff, #c084fc);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            margin-bottom: 12px;
+        }
+        .admin-tabs {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin: 30px 0 20px;
+            border-bottom: 1px solid rgba(109,40,217,0.3);
+        }
+        .tab-btn {
+            background: none;
+            border: none;
+            padding: 10px 20px;
+            font-size: 16px;
+            font-weight: 600;
+            color: #8b8baa;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .tab-btn.active {
+            color: #c084fc;
+            border-bottom: 2px solid #a855f7;
+        }
+        .tab-content {
+            display: none;
+            margin: 30px 0 60px;
+        }
+        .tab-content.active {
+            display: block;
+        }
+        .editor-card {
+            background: rgba(20,20,32,0.6);
+            backdrop-filter: blur(4px);
+            border-radius: 32px;
+            padding: 24px;
+            margin-bottom: 32px;
+            border: 1px solid rgba(109,40,217,0.4);
+        }
+        .editor-card h3 {
+            font-size: 22px;
+            margin-bottom: 20px;
+            color: #c084fc;
+            border-left: 3px solid #a855f7;
+            padding-left: 12px;
+        }
+        .products-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 16px;
+            display: table;
+        }
+        .products-table th, .products-table td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid rgba(109,40,217,0.3);
+            vertical-align: top;
+        }
+        .products-table th {
+            color: #c084fc;
+            font-weight: 600;
+            background: rgba(0,0,0,0.2);
+        }
+        .product-row {
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .product-row:hover {
+            background: rgba(168,85,247,0.1);
+        }
+        .product-actions {
+            display: flex;
+            gap: 8px;
+        }
+        .edit-btn, .delete-btn {
+            background: none;
+            border: none;
+            color: #c084fc;
+            cursor: pointer;
+            font-size: 16px;
+        }
+        .delete-btn:hover { color: #ec4899; }
+        .add-new-btn {
+            margin-top: 20px;
+        }
+        .btn-primary {
+            background: linear-gradient(95deg, #6d28d9, #c026d3);
+            border: none;
+            padding: 12px 24px;
+            border-radius: 60px;
+            font-weight: 600;
+            color: white;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .btn-primary:hover {
+            background: #a855f7;
+            transform: scale(1.02);
+        }
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.8);
+            backdrop-filter: blur(8px);
+            z-index: 200;
+            align-items: center;
+            justify-content: center;
+        }
+        .modal.active { display: flex; }
+        .modal-content {
+            background: #11111c;
+            border-radius: 32px;
+            width: 90%;
+            max-width: 550px;
+            max-height: 85vh;
+            overflow-y: auto;
+            padding: 28px;
+            border: 1px solid #6d28d9;
+        }
+        .modal-content h3 { font-size: 24px; margin-bottom: 20px; }
+        .form-group { margin-bottom: 18px; }
+        .form-group label { display: block; margin-bottom: 8px; color: #c084fc; font-weight: 500; }
+        .form-group input, .form-group select, .form-group textarea {
+            width: 100%;
+            padding: 12px;
+            border-radius: 20px;
+            border: 1px solid #2d2d44;
+            background: #0f0f1a;
+            color: white;
+        }
+        .toast-notify {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            background: #1f1b2e;
+            backdrop-filter: blur(16px);
+            padding: 12px 24px;
+            border-radius: 50px;
+            color: #c084fc;
+            border-left: 4px solid #ec4899;
+            z-index: 300;
+            animation: fadeUp 0.3s ease;
+        }
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .footer {
+            padding: 50px 0 30px;
+            border-top: 1px solid #1f1f2e;
+            margin-top: 30px;
+        }
+        .footer-grid {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            gap: 32px;
+        }
+        .footer-col h4 { margin-bottom: 16px; }
+        .footer-col p, .footer-col a { color: #9ca3af; text-decoration: none; font-size: 14px; display: block; margin: 8px 0; }
+        .socials i { font-size: 22px; margin-right: 20px; cursor: pointer; }
+        .copyright { text-align: center; padding-top: 40px; color: #5b5b78; font-size: 13px; }
+    </style>
+</head>
+<body>
+<script>
+    // Проверка прав доступа: только admin
+    const userStr = localStorage.getItem('raidUser');
+    if(!userStr) window.location.href = 'index.html';
+    const currentUser = JSON.parse(userStr);
+    if(currentUser.login !== 'admin') {
+        window.location.href = 'index.html';
+    }
+</script>
+
+<header class="header">
+    <div class="container header-content">
+        <div class="logo">RAID<span> | admin</span></div>
+        <div class="nav">
+            <a href="index.html">Главная</a>
+            <a href="catalog.html">Каталог</a>
+            <a href="admin.html" class="active">Admin</a>
+            <button id="logoutBtn">Выйти</button>
+        </div>
+        <div class="header-icons">
+            <button class="icon-btn"><i class="fas fa-user-shield"></i></button>
+        </div>
+    </div>
+</header>
+
+<main>
+    <div class="container">
+        <div class="admin-hero">
+            <h1><i class="fas fa-crown"></i> Панель администратора</h1>
+            <p>Управление каталогом, предзаказами и акциями</p>
+        </div>
+
+        <div class="admin-tabs">
+            <button class="tab-btn active" data-tab="catalog">📦 Каталог</button>
+            <button class="tab-btn" data-tab="preorders">🎮 Предзаказы</button>
+            <button class="tab-btn" data-tab="promotions">🏷️ Акции</button>
+        </div>
+
+        <!-- Вкладка: Каталог -->
+        <div id="tab-catalog" class="tab-content active">
+            <div class="editor-card">
+                <h3>📋 Все товары каталога (полный список)</h3>
+                <div style="overflow-x: auto;">
+                    <table class="products-table" id="catalogTable">
+                        <thead>
+                            <tr><th>ID</th><th>Название</th><th>Игра</th><th>Цена (₽)</th><th>Изображение</th><th>Действия</th></tr>
+                        </thead>
+                        <tbody id="catalogTableBody"></tbody>
+                    </table>
+                </div>
+                <button id="addProductBtn" class="btn-primary add-new-btn"><i class="fas fa-plus"></i> Добавить товар</button>
+                <button id="syncCatalogBtn" class="btn-primary" style="margin-left: 12px; background: #7c3aed;"><i class="fas fa-sync-alt"></i> Синхронизировать с каталогом</button>
+            </div>
+        </div>
+
+        <!-- Вкладка: Предзаказы -->
+        <div id="tab-preorders" class="tab-content">
+            <div class="editor-card">
+                <h3>🎮 Предзаказы</h3>
+                <div style="overflow-x: auto;">
+                    <table class="products-table" id="preordersTable">
+                        <thead><tr><th>ID</th><th>Название</th><th>Игра</th><th>Цена (₽)</th><th>Дата релиза</th><th>Действия</th></tr></thead>
+                        <tbody id="preordersTableBody"></tbody>
+                    </table>
+                </div>
+                <button id="addPreorderBtn" class="btn-primary add-new-btn"><i class="fas fa-plus"></i> Добавить предзаказ</button>
+            </div>
+        </div>
+
+        <!-- Вкладка: Акции -->
+        <div id="tab-promotions" class="tab-content">
+            <div class="editor-card">
+                <h3>🏷️ Акции</h3>
+                <div style="overflow-x: auto;">
+                    <table class="products-table" id="promotionsTable">
+                        <thead>
+                            <tr><th>ID</th><th>Название</th><th>Скидка</th><th>Описание</th><th>Категория</th><th>Действия</th></tr>
+                        </thead>
+                        <tbody id="promotionsTableBody"></tbody>
+                    </table>
+                </div>
+                <button id="addPromotionBtn" class="btn-primary add-new-btn"><i class="fas fa-plus"></i> Добавить акцию</button>
+            </div>
+        </div>
+    </div>
+</main>
+
+<footer class="footer">
+    <div class="container">
+        <div class="footer-grid">
+            <div class="footer-col"><h4>RAID Figures</h4><p>Магазин коллекционных фигурок</p><div class="socials"><i class="fab fa-discord"></i><i class="fab fa-telegram"></i><i class="fab fa-instagram"></i></div></div>
+            <div class="footer-col"><h4>Магазин</h4><a href="catalog.html">Каталог</a><a href="preorders.html">Предзаказы</a><a href="promotions.html">Акции</a></div>
+            <div class="footer-col"><h4>Поддержка</h4><a href="return.html">Возврат</a><a href="faq.html">FAQ</a></div>
+            <div class="footer-col"><h4>Контакты</h4><p><i class="fas fa-phone-alt"></i> +7 (800) 555-35-35</p><p><i class="fas fa-envelope"></i> raidfigures@gmail.com</p></div>
+        </div>
+        <div class="copyright">© 2025 RAID Figures — коллекционируй легенды.</div>
+    </div>
+</footer>
+
+<!-- Модальное окно редактирования товара (каталог) -->
+<div id="editProductModal" class="modal">
+    <div class="modal-content">
+        <h3>✏️ Редактировать товар</h3>
+        <input type="hidden" id="editProductId">
+        <div class="form-group"><label>Название</label><input type="text" id="editName"></div>
+        <div class="form-group"><label>Игра</label><input type="text" id="editGame"></div>
+        <div class="form-group"><label>Цена (₽)</label><input type="number" id="editPrice" step="100"></div>
+        <div class="form-group"><label>URL изображения</label><input type="text" id="editImg"></div>
+        <div class="form-group"><label>Категория (опционально)</label><input type="text" id="editCategory"></div>
+        <div class="form-group"><label>Аудио (URL)</label><input type="text" id="editAudioSrc"></div>
+        <button id="saveProductBtn" class="btn-primary" style="width:100%;">Сохранить изменения</button>
+        <button id="closeModalBtn" class="btn-secondary" style="background:none; border:1px solid #6d28d9; margin-top:12px; width:100%; padding:10px; border-radius:60px;">Отмена</button>
+    </div>
+</div>
+
+<!-- Модальное окно редактирования предзаказа -->
+<div id="editPreorderModal" class="modal">
+    <div class="modal-content">
+        <h3>✏️ Редактировать предзаказ</h3>
+        <input type="hidden" id="editPreorderId">
+        <div class="form-group"><label>Название</label><input type="text" id="editPreorderName"></div>
+        <div class="form-group"><label>Игра</label><input type="text" id="editPreorderGame"></div>
+        <div class="form-group"><label>Цена (₽)</label><input type="number" id="editPreorderPrice" step="100"></div>
+        <div class="form-group"><label>Дата релиза</label><input type="text" id="editPreorderReleaseDate"></div>
+        <div class="form-group"><label>URL изображения</label><input type="text" id="editPreorderImg"></div>
+        <button id="savePreorderBtn" class="btn-primary" style="width:100%;">Сохранить изменения</button>
+        <button id="closePreorderModalBtn" class="btn-secondary" style="background:none; border:1px solid #6d28d9; margin-top:12px; width:100%; padding:10px; border-radius:60px;">Отмена</button>
+    </div>
+</div>
+
+<!-- Модальное окно редактирования акции -->
+<div id="editPromotionModal" class="modal">
+    <div class="modal-content">
+        <h3>✏️ Редактировать акцию</h3>
+        <input type="hidden" id="editPromotionId">
+        <div class="form-group"><label>Название</label><input type="text" id="editPromotionName"></div>
+        <div class="form-group"><label>Скидка</label><input type="text" id="editPromotionDiscount"></div>
+        <div class="form-group"><label>Описание</label><textarea id="editPromotionDesc" rows="2"></textarea></div>
+        <div class="form-group"><label>Категория</label><input type="text" id="editPromotionCategory"></div>
+        <button id="savePromotionBtn" class="btn-primary" style="width:100%;">Сохранить изменения</button>
+        <button id="closePromotionModalBtn" class="btn-secondary" style="background:none; border:1px solid #6d28d9; margin-top:12px; width:100%; padding:10px; border-radius:60px;">Отмена</button>
+    </div>
+</div>
+
+<script>
+    // ==================== ПОЛНЫЙ МАССИВ ТОВАРОВ КАТАЛОГА (БЕЗ СОКРАЩЕНИЙ) ====================
+    const DEFAULT_PRODUCTS = [
+        { id: 1, name: "Геральт", game: "The Witcher 3", price: 4990, img: "img/The Witcher 3/Geralt.png", audioSrc: "music/The Witcher/The Witcher 3 - Steel For Humans.mp3" },
+        { id: 2, name: "Цири", game: "The Witcher 3", price: 5690, img: "img/The Witcher 3/Ciri.png", audioSrc: "https://www.soundjay.com/misc/sounds/sword-clash-01.mp3" },
+        { id: 3, name: "Весемир", game: "The Witcher 3", price: 4690, img: "img/The Witcher 3/Vesemir.png", audioSrc: "https://www.soundjay.com/misc/sounds/sword-clash-01.mp3" },
+        { id: 4, name: "Ламберт", game: "The Witcher 3", price: 5690, img: "img/The Witcher 3/Lambert.png", audioSrc: "https://www.soundjay.com/misc/sounds/sword-clash-01.mp3" },
+        { id: 5, name: "Геральт из Ривии", game: "The Witcher 3", price: 16900, img: "img/The Witcher 3/Geralt of Rivia.png", audioSrc: "https://www.soundjay.com/misc/sounds/sword-clash-01.mp3" },
+        { id: 6, name: "Эскель", game: "The Witcher 3", price: 7900, img: "img/The Witcher 3/Eskel.png", audioSrc: "https://www.soundjay.com/misc/sounds/sword-clash-01.mp3" },
+        { id: 7, name: "Эредин", game: "The Witcher 3", price: 10900, img: "img/The Witcher 3/Wild Hunt.png", audioSrc: "https://www.soundjay.com/misc/sounds/sword-clash-01.mp3" },
+        { id: 30, name: "Титан", game: "Warhammer 40k", price: 13990, img: "img/Warhammer/Titan.png", audioSrc: "music/Warhammer/Warhammer 40K - Black Templars Hell March.mp3" },
+        { id: 31, name: "Темпестус", game: "Warhammer 40k", price: 4290, img: "img/Warhammer/Tempestus.png", audioSrc: "music/Warhammer/Warhammer 40K - Черный Легион.mp3" },
+        { id: 32, name: "Имперский Гвардеец", game: "Warhammer 40k", price: 7290, img: "img/Warhammer/Imperial Guard.png", audioSrc: "music/Warhammer/Warhammer 40k - Imperial Guard song.mp3" },
+        { id: 33, name: "Ультрамар", game: "Warhammer 40k", price: 9290, img: "img/Warhammer/Ultramar.png", audioSrc: "music/Warhammer/Jesper Kyd - Warhammer 40K_ Darktide OST - Disposal Unit [EXTENDED MIX].mp3" },
+        { id: 60, name: "Бандит", game: "S.T.A.L.K.E.R. 2", price: 3490, img: "img/Stalker 2/Bandit.png", audioSrc: "https://www.soundjay.com/misc/sounds/arrow-shot-03.mp3" },
+        { id: 61, name: "Гопник", game: "S.T.A.L.K.E.R. 2", price: 2990, img: "img/Stalker 2/Banidt 2.png", audioSrc: "https://www.soundjay.com/misc/sounds/laser-gun-02.mp3" },
+        { id: 62, name: "Болотный Доктор", game: "S.T.A.L.K.E.R. 2", price: 2990, img: "img/Stalker 2/Bolotny Doctor.png", audioSrc: "https://www.soundjay.com/misc/sounds/laser-gun-02.mp3" },
+        { id: 63, name: "Боров", game: "S.T.A.L.K.E.R. 2", price: 2990, img: "img/Stalker 2/Borov.png", audioSrc: "https://www.soundjay.com/misc/sounds/laser-gun-02.mp3" },
+        { id: 64, name: "Контроллер Ремейк", game: "S.T.A.L.K.E.R. 2", price: 2990, img: "img/Stalker 2/Controller Remake.png", audioSrc: "https://www.soundjay.com/misc/sounds/laser-gun-02.mp3" },
+        { id: 65, name: "Контроллер", game: "S.T.A.L.K.E.R. 2", price: 2990, img: "img/Stalker 2/Controller.png", audioSrc: "https://www.soundjay.com/misc/sounds/laser-gun-02.mp3" },
+        { id: 66, name: "Чистонебовец штурмовик", game: "S.T.A.L.K.E.R. 2", price: 2990, img: "img/Stalker 2/Csky 2.png", audioSrc: "https://www.soundjay.com/misc/sounds/laser-gun-02.mp3" },
+        { id: 67, name: "Чистонебовец", game: "S.T.A.L.K.E.R. 2", price: 2990, img: "img/Stalker 2/Csky.png", audioSrc: "https://www.soundjay.com/misc/sounds/laser-gun-02.mp3" },
+        { id: 68, name: "Дегтярев", game: "S.T.A.L.K.E.R. 2", price: 2990, img: "img/Stalker 2/Degtyarov.png", audioSrc: "https://www.soundjay.com/misc/sounds/laser-gun-02.mp3" },
+        { id: 69, name: "Долговец в Экзоскелете", game: "S.T.A.L.K.E.R. 2", price: 2990, img: "img/Stalker 2/Dolg Exo.png", audioSrc: "https://www.soundjay.com/misc/sounds/laser-gun-02.mp3" },
+        { id: 70, name: "Долговец", game: "S.T.A.L.K.E.R. 2", price: 2990, img: "img/Stalker 2/Dolg.png", audioSrc: "https://www.soundjay.com/misc/sounds/laser-gun-02.mp3" },
+        { id: 71, name: "Эколог Научный персонал НИИЧАЗ", game: "S.T.A.L.K.E.R. 2", price: 2990, img: "img/Stalker 2/Ecolog.png", audioSrc: "https://www.soundjay.com/misc/sounds/laser-gun-02.mp3" },
+        { id: 72, name: "Эколог Старший Научный сотрудник НИИЧАЗ", game: "S.T.A.L.K.E.R. 2", price: 2990, img: "img/Stalker 2/Ecologist Blue.png", audioSrc: "https://www.soundjay.com/misc/sounds/laser-gun-02.mp3" },
+        { id: 73, name: "Эколог Младший Научный сотрудник НИИЧАЗ", game: "S.T.A.L.K.E.R. 2", price: 2990, img: "img/Stalker 2/Ecologist White.png", audioSrc: "https://www.soundjay.com/misc/sounds/laser-gun-02.mp3" },
+        { id: 74, name: "Эколог Научный сотрудник НИИЧаЗ", game: "S.T.A.L.K.E.R. 2", price: 2990, img: "img/Stalker 2/Ecologist.png", audioSrc: "https://www.soundjay.com/misc/sounds/laser-gun-02.mp3" },
+        { id: 75, name: "Свободовец в Экзоскелете", game: "S.T.A.L.K.E.R. 2", price: 2990, img: "img/Stalker 2/Freedom Exo.png", audioSrc: "https://www.soundjay.com/misc/sounds/laser-gun-02.mp3" },
+        { id: 76, name: "Свободовец в Севе", game: "S.T.A.L.K.E.R. 2", price: 2990, img: "img/Stalker 2/Freedom Seva.png", audioSrc: "https://www.soundjay.com/misc/sounds/laser-gun-02.mp3" },
+        { id: 77, name: "Свободовец", game: "S.T.A.L.K.E.R. 2", price: 2990, img: "img/Stalker 2/Freedom.png", audioSrc: "https://www.soundjay.com/misc/sounds/laser-gun-02.mp3" },
+        { id: 78, name: "Лукаш", game: "S.T.A.L.K.E.R. 2", price: 2990, img: "img/Stalker 2/Lucash.png", audioSrc: "https://www.soundjay.com/misc/sounds/laser-gun-02.mp3" },
+        { id: 79, name: "Наёмник", game: "S.T.A.L.K.E.R. 2", price: 2990, img: "img/Stalker 2/Merc 2.png", audioSrc: "https://www.soundjay.com/misc/sounds/laser-gun-02.mp3" },
+        { id: 80, name: "Разведчик Наёмник", game: "S.T.A.L.K.E.R. 2", price: 2990, img: "img/Stalker 2/Merc.png", audioSrc: "https://www.soundjay.com/misc/sounds/laser-gun-02.mp3" },
+        { id: 81, name: "СОП", game: "S.T.A.L.K.E.R. 2", price: 2990, img: "img/Stalker 2/Mil.png", audioSrc: "https://www.soundjay.com/misc/sounds/laser-gun-02.mp3" },
+        { id: 82, name: "Монолитовец в Экзоскелете Новый", game: "S.T.A.L.K.E.R. 2", price: 2990, img: "img/Stalker 2/Mono Exo New.png", audioSrc: "https://www.soundjay.com/misc/sounds/laser-gun-02.mp3" },
+        { id: 83, name: "Монолитовец в Экзоскелете", game: "S.T.A.L.K.E.R. 2", price: 2990, img: "img/Stalker 2/Mono Exo.png", audioSrc: "https://www.soundjay.com/misc/sounds/laser-gun-02.mp3" },
+        { id: 84, name: "Монолитовец", game: "S.T.A.L.K.E.R. 2", price: 2990, img: "img/Stalker 2/Mono.png", audioSrc: "https://www.soundjay.com/misc/sounds/laser-gun-02.mp3" },
+        { id: 85, name: "Учёный О-Сознание", game: "S.T.A.L.K.E.R. 2", price: 2990, img: "img/Stalker 2/Osoz.png", audioSrc: "https://www.soundjay.com/misc/sounds/laser-gun-02.mp3" },
+        { id: 86, name: "Шрам", game: "S.T.A.L.K.E.R. 2", price: 2990, img: "img/Stalker 2/Shram.png", audioSrc: "https://www.soundjay.com/misc/sounds/laser-gun-02.mp3" },
+        { id: 87, name: "Стрелок", game: "S.T.A.L.K.E.R. 2", price: 2990, img: "img/Stalker 2/Strelok.png", audioSrc: "https://www.soundjay.com/misc/sounds/laser-gun-02.mp3" },
+        { id: 88, name: "Волкодав", game: "S.T.A.L.K.E.R. 2", price: 2990, img: "img/Stalker 2/Volcodav.png", audioSrc: "https://www.soundjay.com/misc/sounds/laser-gun-02.mp3" },
+        { id: 89, name: "Сталкер", game: "S.T.A.L.K.E.R. 2", price: 2990, img: "img/Stalker 2/Stalker.png", audioSrc: "https://www.soundjay.com/misc/sounds/laser-gun-02.mp3" },
+        { id: 90, name: "Кровосос", game: "S.T.A.L.K.E.R. 2", price: 2990, img: "img/Stalker 2/Krovosos.png", audioSrc: "https://www.soundjay.com/misc/sounds/laser-gun-02.mp3" },
+        { id: 91, name: "Псевдогигант", game: "S.T.A.L.K.E.R. 2", price: 2990, img: "img/Stalker 2/Pseudogiant.png", audioSrc: "https://www.soundjay.com/misc/sounds/laser-gun-02.mp3" },
+        { id: 92, name: "Фантом (Аномалия)", game: "Stalcraft", price: 2790, img: "https://fakeimg.pl/300x200/2c5f2d/ffffff?text=Phantom", audioSrc: "https://www.soundjay.com/misc/sounds/pop-04.mp3" },
+        { id: 93, name: "Сталкер-ветеран", game: "Stalcraft", price: 3190, img: "https://fakeimg.pl/300x200/8b5a2b/ffffff?text=Veteran", audioSrc: "https://www.soundjay.com/misc/sounds/cymbal-crash-02.mp3" },
+        { id: 130, name: "Выживший (Камуфляж)", game: "DayZ", price: 2590, img: "https://fakeimg.pl/300x200/4a6741/ffffff?text=Survivor", audioSrc: "https://www.soundjay.com/misc/sounds/climbing-rope-01.mp3" },
+        { id: 131, name: "Зомби-заражённый", game: "DayZ", price: 1990, img: "https://fakeimg.pl/300x200/4a2e2e/ffffff?text=Zombie", audioSrc: "https://www.soundjay.com/misc/sounds/fight-02.mp3" },
+        { id: 150, name: "Doom Slayer", game: "Doom Eternal", price: 3290, img: "https://fakeimg.pl/300x200/7c2d12/ffffff?text=DoomSlayer", audioSrc: "https://www.soundjay.com/misc/sounds/heavy-metal-01.mp3" },
+        { id: 151, name: "Палач (Демон)", game: "Doom", price: 3590, img: "https://fakeimg.pl/300x200/8b0000/ffffff?text=Marauder", audioSrc: "https://www.soundjay.com/misc/sounds/heavy-metal-01.mp3" },
+        { id: 170, name: "Кэпитал Прайс (MW2)", game: "Call of Duty", price: 2890, img: "https://fakeimg.pl/300x200/2b2b2b/ffffff?text=Price", audioSrc: "https://www.soundjay.com/misc/sounds/laser-gun-02.mp3" },
+        { id: 171, name: "Гоуст (Ghost)", game: "Call of Duty", price: 3090, img: "https://fakeimg.pl/300x200/3d3d3d/ffffff?text=Ghost", audioSrc: "https://www.soundjay.com/misc/sounds/electronic-sfx-03.mp3" },
+        { id: 190, name: "Артём (Герой)", game: "Metro Exodus", price: 3490, img: "https://fakeimg.pl/300x200/2c3e50/ffffff?text=Artyom", audioSrc: "https://www.soundjay.com/misc/sounds/axe-swing-02.mp3" },
+        { id: 191, name: "Анна (Снайпер)", game: "Metro Exodus", price: 3290, img: "https://fakeimg.pl/300x200/4a6741/ffffff?text=Anna", audioSrc: "https://www.soundjay.com/misc/sounds/arrow-shot-03.mp3" }
+    ];
+
+    // Данные предзаказов по умолчанию
+    const DEFAULT_PREORDERS = [
+        { id: 200, name: "Элден Бест", game: "Elden Ring", price: 8990, releaseDate: "Июнь 2025", img: "https://fakeimg.pl/300x260/2e2a44/a855f7?text=Elden+Beast+Preorder" },
+        { id: 201, name: "Ведьмак: Новая школа", game: "The Witcher", price: 7990, releaseDate: "Август 2025", img: "https://fakeimg.pl/300x260/2e2a44/a855f7?text=New+Witcher" },
+        { id: 202, name: "Кратос (Deluxe)", game: "God of War", price: 10990, releaseDate: "Сентябрь 2025", img: "https://fakeimg.pl/300x260/2d1f2a/d946ef?text=Kratos+Deluxe" }
+    ];
+
+    // Данные акций по умолчанию (синхронизированы с promotions.html)
+    const DEFAULT_PROMOTIONS = [
+        { id: 1, name: "Скидка 20% на The Witcher", discount: "-20%", description: "Все фигурки по вселенной Ведьмака со скидкой 20% при покупке от 2 штук", category: "The Witcher 3" },
+        { id: 2, name: "Киберпанк выходного дня", discount: "-15%", description: "Скидка 15% на всю коллекцию Cyberpunk по выходным", category: "Cyberpunk 2077" },
+        { id: 3, name: "Подарок при заказе от 10 000 ₽", discount: "🎁", description: "При заказе на сумму от 10 000 ₽ – эксклюзивный стикер-пак RAID", category: "all" },
+        { id: 4, name: "Новинки месяца", discount: "-10%", description: "Скидка 10% на все товары, поступившие в этом месяце", category: "new" }
+    ];
+
+    // ==================== КАТАЛОГ ====================
+    let catalogProducts = [];
+    function loadCatalogProducts() {
+        const stored = localStorage.getItem('raidProducts');
+        if(stored) {
+            try {
+                catalogProducts = JSON.parse(stored);
+                if(!Array.isArray(catalogProducts) || catalogProducts.length === 0) throw new Error();
+            } catch(e) { catalogProducts = []; }
+        }
+        if(!catalogProducts || catalogProducts.length === 0) {
+            catalogProducts = JSON.parse(JSON.stringify(DEFAULT_PRODUCTS));
+            saveCatalogProducts();
+        }
+        renderCatalogTable();
+    }
+    function saveCatalogProducts() {
+        localStorage.setItem('raidProducts', JSON.stringify(catalogProducts));
+    }
+    function renderCatalogTable() {
+        const tbody = document.getElementById('catalogTableBody');
+        if(!tbody) return;
+        tbody.innerHTML = '';
+        catalogProducts.forEach(prod => {
+            const row = tbody.insertRow();
+            row.classList.add('product-row');
+            row.insertCell(0).textContent = prod.id;
+            row.insertCell(1).textContent = prod.name;
+            row.insertCell(2).textContent = prod.game;
+            row.insertCell(3).textContent = prod.price;
+            row.insertCell(4).textContent = prod.img;
+            const actionsCell = row.insertCell(5);
+            actionsCell.className = 'product-actions';
+            const editBtn = document.createElement('button');
+            editBtn.innerHTML = '<i class="fas fa-edit"></i>';
+            editBtn.className = 'edit-btn';
+            editBtn.onclick = (e) => { e.stopPropagation(); openEditModal(prod.id); };
+            const delBtn = document.createElement('button');
+            delBtn.innerHTML = '<i class="fas fa-trash"></i>';
+            delBtn.className = 'delete-btn';
+            delBtn.onclick = (e) => { e.stopPropagation(); deleteProduct(prod.id); };
+            actionsCell.appendChild(editBtn);
+            actionsCell.appendChild(delBtn);
+            row.addEventListener('click', () => openEditModal(prod.id));
+        });
+    }
+    function openEditModal(id) {
+        const product = catalogProducts.find(p => p.id === id);
+        if(!product) return;
+        document.getElementById('editProductId').value = product.id;
+        document.getElementById('editName').value = product.name;
+        document.getElementById('editGame').value = product.game;
+        document.getElementById('editPrice').value = product.price;
+        document.getElementById('editImg').value = product.img;
+        document.getElementById('editCategory').value = product.category || '';
+        document.getElementById('editAudioSrc').value = product.audioSrc || '';
+        document.getElementById('editProductModal').classList.add('active');
+    }
+    function saveProductChanges() {
+        const id = parseInt(document.getElementById('editProductId').value);
+        const product = catalogProducts.find(p => p.id === id);
+        if(product) {
+            product.name = document.getElementById('editName').value.trim();
+            product.game = document.getElementById('editGame').value.trim();
+            product.price = parseInt(document.getElementById('editPrice').value);
+            product.img = document.getElementById('editImg').value.trim();
+            product.category = document.getElementById('editCategory').value.trim();
+            product.audioSrc = document.getElementById('editAudioSrc').value.trim();
+            saveCatalogProducts();
+            renderCatalogTable();
+            showToast("Товар обновлён");
+            document.getElementById('editProductModal').classList.remove('active');
+        }
+    }
+    function deleteProduct(id) {
+        if(confirm("Удалить товар?")) {
+            catalogProducts = catalogProducts.filter(p => p.id !== id);
+            saveCatalogProducts();
+            renderCatalogTable();
+            showToast("Товар удалён");
+        }
+    }
+    function addProduct() {
+        const newId = Date.now();
+        const newProduct = {
+            id: newId,
+            name: "Новый товар",
+            game: "Новая игра",
+            price: 1000,
+            img: "https://fakeimg.pl/300x260/2e2a44/a855f7?text=New",
+            category: "",
+            audioSrc: "https://www.soundjay.com/misc/sounds/pop-04.mp3"
+        };
+        catalogProducts.push(newProduct);
+        saveCatalogProducts();
+        renderCatalogTable();
+        openEditModal(newId);
+        showToast("Товар добавлен. Заполните поля.");
+    }
+    function syncWithCatalog() {
+        showToast("Данные синхронизированы. catalog.html использует общее хранилище.");
+    }
+
+    // ==================== ПРЕДЗАКАЗЫ ====================
+    let preorderProducts = [];
+    function loadPreorders() {
+        const stored = localStorage.getItem('admin_preorder_products');
+        if(stored) {
+            try {
+                preorderProducts = JSON.parse(stored);
+                if(!Array.isArray(preorderProducts)) throw new Error();
+            } catch(e) { preorderProducts = []; }
+        }
+        if(!preorderProducts || preorderProducts.length === 0) {
+            preorderProducts = JSON.parse(JSON.stringify(DEFAULT_PREORDERS));
+            savePreorders();
+        }
+        renderPreordersTable();
+    }
+    function savePreorders() {
+        localStorage.setItem('admin_preorder_products', JSON.stringify(preorderProducts));
+        localStorage.setItem('preorderProducts', JSON.stringify(preorderProducts));
+    }
+    function renderPreordersTable() {
+        const tbody = document.getElementById('preordersTableBody');
+        if(!tbody) return;
+        tbody.innerHTML = '';
+        preorderProducts.forEach(prod => {
+            const row = tbody.insertRow();
+            row.classList.add('product-row');
+            row.insertCell(0).textContent = prod.id;
+            row.insertCell(1).textContent = prod.name;
+            row.insertCell(2).textContent = prod.game;
+            row.insertCell(3).textContent = prod.price;
+            row.insertCell(4).textContent = prod.releaseDate;
+            const actionsCell = row.insertCell(5);
+            actionsCell.className = 'product-actions';
+            const editBtn = document.createElement('button');
+            editBtn.innerHTML = '<i class="fas fa-edit"></i>';
+            editBtn.className = 'edit-btn';
+            editBtn.onclick = (e) => { e.stopPropagation(); openEditPreorderModal(prod.id); };
+            const delBtn = document.createElement('button');
+            delBtn.innerHTML = '<i class="fas fa-trash"></i>';
+            delBtn.className = 'delete-btn';
+            delBtn.onclick = (e) => { e.stopPropagation(); deletePreorder(prod.id); };
+            actionsCell.appendChild(editBtn);
+            actionsCell.appendChild(delBtn);
+            row.addEventListener('click', () => openEditPreorderModal(prod.id));
+        });
+    }
+    function openEditPreorderModal(id) {
+        const prod = preorderProducts.find(p => p.id === id);
+        if(!prod) return;
+        document.getElementById('editPreorderId').value = prod.id;
+        document.getElementById('editPreorderName').value = prod.name;
+        document.getElementById('editPreorderGame').value = prod.game;
+        document.getElementById('editPreorderPrice').value = prod.price;
+        document.getElementById('editPreorderReleaseDate').value = prod.releaseDate;
+        document.getElementById('editPreorderImg').value = prod.img;
+        document.getElementById('editPreorderModal').classList.add('active');
+    }
+    function savePreorderChanges() {
+        const id = parseInt(document.getElementById('editPreorderId').value);
+        const prod = preorderProducts.find(p => p.id === id);
+        if(prod) {
+            prod.name = document.getElementById('editPreorderName').value.trim();
+            prod.game = document.getElementById('editPreorderGame').value.trim();
+            prod.price = parseInt(document.getElementById('editPreorderPrice').value);
+            prod.releaseDate = document.getElementById('editPreorderReleaseDate').value.trim();
+            prod.img = document.getElementById('editPreorderImg').value.trim();
+            savePreorders();
+            renderPreordersTable();
+            showToast("Предзаказ обновлён");
+            document.getElementById('editPreorderModal').classList.remove('active');
+        }
+    }
+    function deletePreorder(id) {
+        if(confirm("Удалить предзаказ?")) {
+            preorderProducts = preorderProducts.filter(p => p.id !== id);
+            savePreorders();
+            renderPreordersTable();
+            showToast("Предзаказ удалён");
+        }
+    }
+    function addPreorder() {
+        const newId = Date.now();
+        const newPreorder = {
+            id: newId,
+            name: "Новый предзаказ",
+            game: "Новая игра",
+            price: 5000,
+            releaseDate: "Скоро",
+            img: "https://fakeimg.pl/300x260/2e2a44/a855f7?text=Preorder"
+        };
+        preorderProducts.push(newPreorder);
+        savePreorders();
+        renderPreordersTable();
+        openEditPreorderModal(newId);
+        showToast("Предзаказ добавлен. Заполните поля.");
+    }
+
+    // ==================== АКЦИИ ====================
+    let promotions = [];
+    function loadPromotions() {
+        const stored = localStorage.getItem('admin_promotions');
+        if(stored) {
+            try {
+                promotions = JSON.parse(stored);
+                if(!Array.isArray(promotions)) throw new Error();
+            } catch(e) { promotions = []; }
+        }
+        if(!promotions || promotions.length === 0) {
+            promotions = JSON.parse(JSON.stringify(DEFAULT_PROMOTIONS));
+            savePromotions();
+        }
+        renderPromotionsTable();
+    }
+    function savePromotions() {
+        localStorage.setItem('admin_promotions', JSON.stringify(promotions));
+    }
+    function renderPromotionsTable() {
+        const tbody = document.getElementById('promotionsTableBody');
+        if(!tbody) return;
+        tbody.innerHTML = '';
+        promotions.forEach(promo => {
+            const row = tbody.insertRow();
+            row.classList.add('product-row');
+            row.insertCell(0).textContent = promo.id;
+            row.insertCell(1).textContent = promo.name;
+            row.insertCell(2).textContent = promo.discount;
+            row.insertCell(3).textContent = promo.description;
+            row.insertCell(4).textContent = promo.category;
+            const actionsCell = row.insertCell(5);
+            actionsCell.className = 'product-actions';
+            const editBtn = document.createElement('button');
+            editBtn.innerHTML = '<i class="fas fa-edit"></i>';
+            editBtn.className = 'edit-btn';
+            editBtn.onclick = (e) => { e.stopPropagation(); openEditPromotionModal(promo.id); };
+            const delBtn = document.createElement('button');
+            delBtn.innerHTML = '<i class="fas fa-trash"></i>';
+            delBtn.className = 'delete-btn';
+            delBtn.onclick = (e) => { e.stopPropagation(); deletePromotion(promo.id); };
+            actionsCell.appendChild(editBtn);
+            actionsCell.appendChild(delBtn);
+            row.addEventListener('click', () => openEditPromotionModal(promo.id));
+        });
+    }
+    function openEditPromotionModal(id) {
+        const promo = promotions.find(p => p.id === id);
+        if(!promo) return;
+        document.getElementById('editPromotionId').value = promo.id;
+        document.getElementById('editPromotionName').value = promo.name;
+        document.getElementById('editPromotionDiscount').value = promo.discount;
+        document.getElementById('editPromotionDesc').value = promo.description;
+        document.getElementById('editPromotionCategory').value = promo.category;
+        document.getElementById('editPromotionModal').classList.add('active');
+    }
+    function savePromotionChanges() {
+        const id = parseInt(document.getElementById('editPromotionId').value);
+        const promo = promotions.find(p => p.id === id);
+        if(promo) {
+            promo.name = document.getElementById('editPromotionName').value.trim();
+            promo.discount = document.getElementById('editPromotionDiscount').value.trim();
+            promo.description = document.getElementById('editPromotionDesc').value.trim();
+            promo.category = document.getElementById('editPromotionCategory').value.trim();
+            savePromotions();
+            renderPromotionsTable();
+            showToast("Акция обновлена");
+            document.getElementById('editPromotionModal').classList.remove('active');
+        }
+    }
+    function deletePromotion(id) {
+        if(confirm("Удалить акцию?")) {
+            promotions = promotions.filter(p => p.id !== id);
+            savePromotions();
+            renderPromotionsTable();
+            showToast("Акция удалена");
+        }
+    }
+    function addPromotion() {
+        const newId = Date.now();
+        const newPromotion = {
+            id: newId,
+            name: "Новая акция",
+            discount: "Скидка",
+            description: "Описание акции",
+            category: "all"
+        };
+        promotions.push(newPromotion);
+        savePromotions();
+        renderPromotionsTable();
+        openEditPromotionModal(newId);
+        showToast("Акция добавлена. Заполните поля.");
+    }
+
+    function showToast(msg) {
+        const existing = document.querySelector('.toast-notify');
+        if(existing) existing.remove();
+        const toast = document.createElement('div');
+        toast.className = 'toast-notify';
+        toast.innerHTML = `<i class="fas fa-info-circle"></i> ${msg}`;
+        document.body.appendChild(toast);
+        setTimeout(() => toast.remove(), 2500);
+    }
+
+    // Табы
+    const tabs = document.querySelectorAll('.tab-btn');
+    const contents = document.querySelectorAll('.tab-content');
+    tabs.forEach(btn => {
+        btn.addEventListener('click', () => {
+            const tabId = btn.dataset.tab;
+            tabs.forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            contents.forEach(c => c.classList.remove('active'));
+            document.getElementById(`tab-${tabId}`).classList.add('active');
+        });
+    });
+
+    // Кнопки добавления
+    document.getElementById('addProductBtn').addEventListener('click', addProduct);
+    document.getElementById('addPreorderBtn').addEventListener('click', addPreorder);
+    document.getElementById('addPromotionBtn').addEventListener('click', addPromotion);
+    document.getElementById('syncCatalogBtn').addEventListener('click', syncWithCatalog);
+    document.getElementById('logoutBtn').addEventListener('click', () => {
+        localStorage.removeItem('raidUser');
+        window.location.href = 'index.html';
+    });
+
+    // Сохранение правок через модалки
+    document.getElementById('saveProductBtn').addEventListener('click', saveProductChanges);
+    document.getElementById('closeModalBtn').addEventListener('click', () => {
+        document.getElementById('editProductModal').classList.remove('active');
+    });
+    document.getElementById('editProductModal').addEventListener('click', (e) => {
+        if(e.target === document.getElementById('editProductModal')) {
+            document.getElementById('editProductModal').classList.remove('active');
+        }
+    });
+
+    document.getElementById('savePreorderBtn').addEventListener('click', savePreorderChanges);
+    document.getElementById('closePreorderModalBtn').addEventListener('click', () => {
+        document.getElementById('editPreorderModal').classList.remove('active');
+    });
+    document.getElementById('editPreorderModal').addEventListener('click', (e) => {
+        if(e.target === document.getElementById('editPreorderModal')) {
+            document.getElementById('editPreorderModal').classList.remove('active');
+        }
+    });
+
+    document.getElementById('savePromotionBtn').addEventListener('click', savePromotionChanges);
+    document.getElementById('closePromotionModalBtn').addEventListener('click', () => {
+        document.getElementById('editPromotionModal').classList.remove('active');
+    });
+    document.getElementById('editPromotionModal').addEventListener('click', (e) => {
+        if(e.target === document.getElementById('editPromotionModal')) {
+            document.getElementById('editPromotionModal').classList.remove('active');
+        }
+    });
+
+    loadCatalogProducts();
+    loadPreorders();
+    loadPromotions();
+</script>
+</body>
+</html>

@@ -1,0 +1,804 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RAID | Raid-клуб (форум)</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            background-color: #0a0a12;
+            font-family: 'Inter', sans-serif;
+            color: #f0f0f0;
+            line-height: 1.5;
+        }
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: #10101a; }
+        ::-webkit-scrollbar-thumb { background: #6d28d9; border-radius: 8px; }
+        .container { max-width: 1400px; margin: 0 auto; padding: 0 24px; }
+
+        .header {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            background: rgba(10, 10, 18, 0.85);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid rgba(109, 40, 217, 0.3);
+            padding: 16px 0;
+        }
+        .header-content {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 16px;
+        }
+        .logo {
+            font-size: 28px;
+            font-weight: 800;
+            background: linear-gradient(135deg, #a855f7, #ec4899, #06b6d4);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            text-transform: uppercase;
+        }
+        .logo span { font-weight: 300; background: none; color: #fff; font-size: 22px; }
+        .nav {
+            display: flex;
+            gap: 32px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+        .nav a, .nav button {
+            text-decoration: none;
+            color: #e2e2e6;
+            font-weight: 500;
+            background: none;
+            border: none;
+            font-size: 15px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .nav a:hover, .nav button:hover { color: #c084fc; }
+        .header-icons { display: flex; gap: 20px; align-items: center; }
+        .icon-btn {
+            background: none;
+            border: none;
+            color: #e2e2e6;
+            font-size: 22px;
+            cursor: pointer;
+        }
+        .icon-btn:hover { color: #c084fc; transform: scale(1.05); }
+        .forum-wrapper {
+            display: grid;
+            grid-template-columns: 1fr 320px;
+            gap: 32px;
+            margin: 40px 0;
+        }
+        @media (max-width: 900px) { .forum-wrapper { grid-template-columns: 1fr; } }
+        .topics-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            margin-bottom: 24px;
+            flex-wrap: wrap;
+            gap: 16px;
+        }
+        .topics-header h2 {
+            font-size: 24px;
+            background: linear-gradient(135deg, #fff, #c084fc);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+        .btn-primary {
+            background: linear-gradient(95deg, #6d28d9, #c026d3);
+            border: none;
+            padding: 8px 20px;
+            border-radius: 40px;
+            font-weight: 600;
+            color: white;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .btn-primary:hover { background: #a855f7; transform: scale(1.02); }
+        .topic-item {
+            background: rgba(20,20,32,0.6);
+            backdrop-filter: blur(4px);
+            border-radius: 20px;
+            padding: 16px;
+            margin-bottom: 12px;
+            border: 1px solid rgba(109,40,217,0.3);
+            display: flex;
+            gap: 16px;
+            transition: 0.2s;
+            cursor: pointer;
+        }
+        .topic-avatar {
+            flex-shrink: 0;
+            width: 48px;
+            height: 48px;
+            background: linear-gradient(145deg, #7c3aed, #c026d3);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            color: white;
+        }
+        .topic-info { flex: 1; }
+        .topic-title { font-size: 18px; font-weight: 700; margin-bottom: 6px; }
+        .topic-meta {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            font-size: 12px;
+            color: #a78bfa;
+            margin-bottom: 8px;
+        }
+        .topic-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+        .tag {
+            background: rgba(168,85,247,0.2);
+            padding: 2px 8px;
+            border-radius: 20px;
+            font-size: 10px;
+            color: #c084fc;
+        }
+        .topic-category {
+            background: rgba(168,85,247,0.2);
+            padding: 2px 8px;
+            border-radius: 20px;
+            font-size: 11px;
+        }
+        .topic-excerpt { color: #b9b9cf; font-size: 13px; margin-top: 6px; }
+        .topic-stats {
+            text-align: right;
+            font-size: 12px;
+            color: #8b8baa;
+            white-space: nowrap;
+        }
+        .mod-actions {
+            margin-top: 8px;
+            display: flex;
+            gap: 8px;
+        }
+        .mod-btn {
+            background: rgba(168,85,247,0.2);
+            border: none;
+            padding: 4px 8px;
+            border-radius: 20px;
+            font-size: 11px;
+            cursor: pointer;
+            color: #c084fc;
+        }
+        .mod-btn.delete-topic { color: #ec4899; }
+        .mod-btn.delete-topic:hover { background: #ec4899; color: white; }
+        .mod-btn:hover { background: #6d28d9; color: white; }
+        .sidebar-card {
+            background: rgba(20,20,32,0.5);
+            backdrop-filter: blur(4px);
+            border-radius: 24px;
+            padding: 20px;
+            margin-bottom: 24px;
+            border: 1px solid rgba(109,40,217,0.3);
+        }
+        .sidebar-card h3 { font-size: 18px; margin-bottom: 16px; border-left: 3px solid #a855f7; padding-left: 12px; }
+        .search-input {
+            width: 100%;
+            padding: 10px 16px;
+            border-radius: 40px;
+            border: 1px solid #2d2d44;
+            background: #0f0f1a;
+            color: white;
+            outline: none;
+        }
+        .category-list { list-style: none; }
+        .category-list li {
+            margin-bottom: 12px;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+        }
+        .category-list li:hover { color: #c084fc; }
+        .recent-topic-item {
+            margin-bottom: 12px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+            cursor: pointer;
+        }
+        .recent-topic-title { font-size: 13px; font-weight: 500; margin-bottom: 4px; }
+        .recent-topic-meta { font-size: 11px; color: #8b8baa; }
+        .stat-row { display: flex; justify-content: space-between; margin-bottom: 10px; }
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.8);
+            backdrop-filter: blur(8px);
+            z-index: 200;
+            align-items: center;
+            justify-content: center;
+        }
+        .modal.active { display: flex; }
+        .modal-content {
+            background: #11111c;
+            border-radius: 32px;
+            width: 90%;
+            max-width: 600px;
+            max-height: 85vh;
+            overflow-y: auto;
+            padding: 28px;
+            border: 1px solid #6d28d9;
+        }
+        .modal-content h3 { font-size: 24px; margin-bottom: 20px; }
+        .form-group { margin-bottom: 18px; }
+        .form-group label { display: block; margin-bottom: 8px; color: #c084fc; }
+        .form-group input, .form-group select, .form-group textarea {
+            width: 100%;
+            padding: 12px;
+            border-radius: 20px;
+            border: 1px solid #2d2d44;
+            background: #0f0f1a;
+            color: white;
+        }
+        .comment-item {
+            background: rgba(30,30,48,0.5);
+            border-radius: 20px;
+            padding: 12px;
+            margin-bottom: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 12px;
+        }
+        .comment-content {
+            flex: 1;
+        }
+        .comment-author { font-weight: 700; color: #c084fc; margin-bottom: 6px; }
+        .comment-text { font-size: 14px; color: #ddd; }
+        .comment-date { font-size: 11px; color: #8b8baa; margin-top: 6px; }
+        .delete-comment-btn {
+            background: rgba(236,72,153,0.2);
+            border: none;
+            color: #ec4899;
+            border-radius: 30px;
+            padding: 6px 10px;
+            font-size: 12px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .delete-comment-btn:hover {
+            background: #ec4899;
+            color: white;
+        }
+        .toast-notify {
+            position: fixed; bottom: 30px; right: 30px;
+            background: #1f1b2e; backdrop-filter: blur(16px);
+            padding: 12px 24px; border-radius: 50px; color: #c084fc;
+            border-left: 4px solid #ec4899; z-index: 300;
+            animation: fadeUp 0.3s ease;
+        }
+        @keyframes fadeUp { from { opacity:0; transform:translateY(20px); } to { opacity:1; transform:translateY(0); } }
+        .footer {
+            padding: 50px 0 30px;
+            border-top: 1px solid #1f1f2e;
+            margin-top: 30px;
+        }
+        .footer-grid {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            gap: 32px;
+        }
+        .footer-col h4 { margin-bottom: 16px; }
+        .footer-col p, .footer-col a { color: #9ca3af; text-decoration: none; font-size: 14px; display: block; margin: 8px 0; }
+        .socials i { font-size: 22px; margin-right: 20px; cursor: pointer; }
+        .copyright { text-align: center; padding-top: 40px; color: #5b5b78; font-size: 13px; }
+        .pagination-btn {
+            background: rgba(20,20,32,0.6);
+            border: 1px solid #6d28d9;
+            padding: 6px 12px;
+            border-radius: 30px;
+            cursor: pointer;
+            color: white;
+            margin: 0 4px;
+        }
+        .pagination-btn.active { background: #7c3aed; }
+    </style>
+</head>
+<body>
+<script>
+    if(!localStorage.getItem('raidUser')) window.location.href = 'index.html';
+</script>
+
+<header class="header">
+    <div class="container header-content">
+        <div class="logo">RAID<span> | figures</span></div>
+        <div class="nav">
+            <a href="index.html">Главная</a>
+            <a href="catalog.html">Каталог</a>
+            <a href="preorders.html">Предзаказы</a>
+            <a href="promotions.html">Акции</a>
+            <a href="raidclub.html" class="active">Raid-клуб</a>
+            <button id="logoutBtn" style="background:none; border:none; color:#e2e2e6; font-weight:500;">Выйти</button>
+        </div>
+        <div class="header-icons">
+            <button class="icon-btn" id="profileIcon"><i class="fas fa-user-astronaut"></i></button>
+            <a href="moderator.html" id="moderatorLink" style="display: none; color: #c084fc; margin-left: 16px; text-decoration: none;">🔧 Модерация</a>
+        </div>
+    </div>
+</header>
+
+<main>
+    <div class="container">
+        <div class="forum-wrapper">
+            <div>
+                <div class="topics-header">
+                    <h2><i class="fas fa-comments"></i> Обсуждения</h2>
+                    <button id="newTopicBtn" class="btn-primary"><i class="fas fa-plus"></i> Новая тема</button>
+                </div>
+                <div id="topicsList"></div>
+                <div id="pagination" style="display: flex; justify-content: center; gap: 8px; margin-top: 24px;"></div>
+            </div>
+            <div>
+                <div class="sidebar-card">
+                    <h3><i class="fas fa-search"></i> Поиск</h3>
+                    <input type="text" id="searchInput" class="search-input" placeholder="Поиск по темам...">
+                </div>
+                <div class="sidebar-card">
+                    <h3><i class="fas fa-tags"></i> Категории</h3>
+                    <ul class="category-list" id="categoriesList"></ul>
+                </div>
+                <div class="sidebar-card">
+                    <h3><i class="fas fa-fire"></i> Последние обсуждения</h3>
+                    <div id="recentTopics"></div>
+                </div>
+                <div class="sidebar-card">
+                    <h3><i class="fas fa-chart-line"></i> Статистика</h3>
+                    <div id="stats"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<!-- Модалка создания темы -->
+<div id="topicModal" class="modal">
+    <div class="modal-content">
+        <h3>Создать тему</h3>
+        <div class="form-group"><label>Заголовок</label><input type="text" id="topicTitle" placeholder="Название темы"></div>
+        <div class="form-group"><label>Категория</label><select id="topicCategory">
+            <option value="Общие вопросы">Общие вопросы</option>
+            <option value="Коллекционирование">Коллекционирование</option>
+            <option value="Фигурки из игр">Фигурки из игр</option>
+            <option value="Предзаказы">Предзаказы</option>
+            <option value="Новости">Новости</option>
+        </select></div>
+        <div class="form-group"><label>Теги (можно выбрать несколько)</label>
+            <div class="tag-checkboxes" id="tagCheckboxes">
+                <label><input type="checkbox" value="История"> История</label>
+                <label><input type="checkbox" value="Вопросы"> Вопросы</label>
+                <label><input type="checkbox" value="Критика"> Критика</label>
+                <label><input type="checkbox" value="Обсуждение"> Обсуждение</label>
+                <label><input type="checkbox" value="Новости"> Новости</label>
+                <label><input type="checkbox" value="Советы"> Советы</label>
+            </div>
+        </div>
+        <div class="form-group"><label>Содержание</label><textarea id="topicContent" rows="4" placeholder="Текст сообщения..."></textarea></div>
+        <button id="saveTopicBtn" class="btn-primary" style="width:100%;">Опубликовать</button>
+        <button id="closeTopicModal" style="background:none; border:1px solid #6d28d9; margin-top:12px; width:100%; padding:10px; border-radius:60px; color:#c084fc;">Отмена</button>
+    </div>
+</div>
+
+<!-- Модалка просмотра темы -->
+<div id="viewTopicModal" class="modal">
+    <div class="modal-content" style="max-width:700px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px;">
+            <h3 id="viewTopicTitle"></h3>
+            <button id="closeViewModal" style="background:none; border:none; color:#c084fc; font-size:24px;">&times;</button>
+        </div>
+        <div id="viewTopicMeta" style="font-size:13px; color:#a78bfa; margin-bottom:16px;"></div>
+        <div id="viewTopicContent" style="background:rgba(0,0,0,0.3); border-radius:20px; padding:16px; margin-bottom:20px;"></div>
+        <h4>Комментарии (<span id="commentsCount">0</span>)</h4>
+        <div id="commentsList" style="margin:16px 0; max-height:300px; overflow-y:auto;"></div>
+        <div class="form-group"><label>Ваш комментарий</label><textarea id="newCommentText" rows="2" style="width:100%; padding:12px; border-radius:20px; background:#0f0f1a; color:white; border:1px solid #2d2d44;"></textarea></div>
+        <button id="addCommentBtn" class="btn-primary" style="width:100%;">Добавить комментарий</button>
+        <button id="closeCommentModal" style="background:none; border:1px solid #6d28d9; margin-top:12px; width:100%; padding:10px; border-radius:60px;">Закрыть</button>
+    </div>
+</div>
+
+<footer class="footer">
+    <div class="container">
+        <div class="footer-grid">
+            <div class="footer-col"><h4>RAID Figures</h4><p>Магазин коллекционных фигурок</p><div class="socials"><i class="fab fa-discord"></i><i class="fab fa-telegram"></i><i class="fab fa-instagram"></i></div></div>
+            <div class="footer-col"><h4>Магазин</h4><a href="catalog.html">Каталог</a><a href="preorders.html">Предзаказы</a><a href="promotions.html">Акции</a><a href="raidclub.html">Raid-клуб</a></div>
+            <div class="footer-col"><h4>Поддержка</h4><a href="returns.html">Возврат</a><a href="faq.html">FAQ</a></div>
+            <div class="footer-col"><h4>Контакты</h4><p><i class="fas fa-phone-alt"></i> +7 (800) 555-35-35</p><p><i class="fas fa-envelope"></i> raidfigures@gmail.com</p></div>
+        </div>
+        <div class="copyright">© 2025 RAID Figures — коллекционируй легенды.</div>
+    </div>
+</footer>
+
+<script>
+    let currentUser = null;
+    let topics = [];
+    let currentFilter = "all";
+    let searchQuery = "";
+    let currentPage = 1;
+    const topicsPerPage = 10;
+
+    // ---- Проверка прав модератора ----
+    function isModerator() {
+        return currentUser && (currentUser.role === 'moderator' || currentUser.login === 'admin');
+    }
+
+    // ---- Расширенные данные пользователя (баны) ----
+    function getUserExtendedData(login) {
+        let users = JSON.parse(localStorage.getItem('raidUsersExtended') || '{}');
+        if(!users[login]) {
+            users[login] = { bans: [], topicsBanUntil: null, topicsBanPermanent: false, forumPoints: 0 };
+            localStorage.setItem('raidUsersExtended', JSON.stringify(users));
+        }
+        // Авто-очистка истёкших банов
+        let updated = false;
+        if(users[login].bans && users[login].bans.length) {
+            const now = new Date();
+            const activeBans = users[login].bans.filter(ban => {
+                if(ban.type === 'permanent') return true;
+                if(ban.endDate && new Date(ban.endDate) > now) return true;
+                return false;
+            });
+            if(activeBans.length !== users[login].bans.length) {
+                users[login].bans = activeBans;
+                updated = true;
+            }
+        }
+        if(users[login].topicsBanUntil && new Date(users[login].topicsBanUntil) <= new Date()) {
+            users[login].topicsBanUntil = null;
+            users[login].topicsBanPermanent = false;
+            updated = true;
+        }
+        if(updated) localStorage.setItem('raidUsersExtended', JSON.stringify(users));
+        return users[login];
+    }
+
+    function isUserBanned(login) {
+        const ext = getUserExtendedData(login);
+        if(ext.bans && ext.bans.length) {
+            const activeBan = ext.bans.find(ban => {
+                if(ban.type === 'permanent') return true;
+                if(ban.endDate && new Date(ban.endDate) > new Date()) return true;
+                return false;
+            });
+            if(activeBan) {
+                let untilText = activeBan.type === 'permanent' ? 'навсегда' : `до ${new Date(activeBan.endDate).toLocaleString()}`;
+                return { reason: activeBan.reason || 'Нарушение правил', until: untilText };
+            }
+        }
+        return false;
+    }
+
+    function canUserCreateTopic() {
+        const banInfo = isUserBanned(currentUser.login);
+        if(banInfo) return { allowed: false, reason: `Ваш аккаунт заблокирован ${banInfo.until}. Причина: ${banInfo.reason}` };
+        const ext = getUserExtendedData(currentUser.login);
+        if(ext.topicsBanPermanent) return { allowed: false, reason: "Вам навсегда запрещено создавать новые темы." };
+        if(ext.topicsBanUntil && new Date(ext.topicsBanUntil) > new Date()) {
+            return { allowed: false, reason: `Вам запрещено создавать темы до ${new Date(ext.topicsBanUntil).toLocaleString()}.` };
+        }
+        return { allowed: true };
+    }
+
+    function canUserComment() {
+        const banInfo = isUserBanned(currentUser.login);
+        if(banInfo) return { allowed: false, reason: `Ваш аккаунт заблокирован ${banInfo.until}. Причина: ${banInfo.reason}` };
+        return { allowed: true };
+    }
+
+    // ---- Миграция комментариев: добавляем id каждому комментарию, если отсутствует ----
+    function migrateComments() {
+        let migrated = false;
+        topics.forEach(topic => {
+            if(topic.comments && topic.comments.length) {
+                topic.comments.forEach((comment, idx) => {
+                    if(!comment.id) {
+                        comment.id = Date.now() + idx + Math.floor(Math.random() * 10000);
+                        migrated = true;
+                    }
+                });
+            } else {
+                topic.comments = [];
+            }
+        });
+        if(migrated) saveForumData();
+    }
+
+    // ---- Загрузка и сохранение данных форума ----
+    function loadForumData() {
+        const stored = localStorage.getItem('raidForumData');
+        if(stored) {
+            topics = JSON.parse(stored);
+        } else {
+            topics = [
+                { id: 1001, title: "Добро пожаловать в Raid-клуб!", category: "Общие вопросы", tags: ["Обсуждение"], content: "Здесь можно обсуждать фигурки, делиться фотографиями коллекций и задавать вопросы.", author: "RAID_Team", date: new Date().toISOString(), views: 245, comments: [] },
+                { id: 1002, title: "Ваша самая редкая фигурка", category: "Коллекционирование", tags: ["История"], content: "Какая фигурка в вашей коллекции самая ценная и почему?", author: "Collector", date: new Date().toISOString(), views: 89, comments: [] },
+                { id: 1003, title: "Новинки: Witcher 3 — новая серия", category: "Фигурки из игр", tags: ["Новости"], content: "В продажу поступила новая серия фигурок по The Witcher 3.", author: "GeraltFan", date: new Date().toISOString(), views: 312, comments: [] }
+            ];
+            saveForumData();
+        }
+        migrateComments();   // добавляем id комментариям
+        renderAll();
+    }
+
+    function saveForumData() {
+        localStorage.setItem('raidForumData', JSON.stringify(topics));
+    }
+
+    // ---- Вспомогательные функции рендеринга ----
+    function getFilteredTopics() {
+        let filtered = [...topics];
+        if(currentFilter !== "all") filtered = filtered.filter(t => t.category === currentFilter);
+        if(searchQuery.trim()) {
+            const q = searchQuery.toLowerCase();
+            filtered = filtered.filter(t => t.title.toLowerCase().includes(q) || t.content.toLowerCase().includes(q) || (t.tags && t.tags.some(tag => tag.toLowerCase().includes(q))));
+        }
+        return filtered;
+    }
+
+    function renderTopicsList() {
+        const container = document.getElementById('topicsList');
+        const filtered = getFilteredTopics();
+        const totalPages = Math.ceil(filtered.length / topicsPerPage);
+        const start = (currentPage - 1) * topicsPerPage;
+        const pageTopics = filtered.slice(start, start + topicsPerPage);
+        if(pageTopics.length === 0) {
+            container.innerHTML = '<div style="text-align:center; padding:40px; color:#8b8baa;">Нет тем. Создайте первую!</div>';
+        } else {
+            container.innerHTML = '';
+            pageTopics.forEach(topic => {
+                const avatarLetter = topic.author.charAt(0).toUpperCase();
+                const commentsCount = topic.comments ? topic.comments.length : 0;
+                const tagsHtml = topic.tags ? topic.tags.map(t => `<span class="tag">${escapeHtml(t)}</span>`).join('') : '';
+                const modActions = isModerator() ? `<div class="mod-actions"><button class="mod-btn delete-topic" data-id="${topic.id}"><i class="fas fa-trash"></i> Удалить тему</button></div>` : '';
+                const item = document.createElement('div');
+                item.className = 'topic-item';
+                item.innerHTML = `
+                    <div class="topic-avatar">${escapeHtml(avatarLetter)}</div>
+                    <div class="topic-info">
+                        <div class="topic-title">${escapeHtml(topic.title)}</div>
+                        <div class="topic-meta">
+                            <span><i class="fas fa-user"></i> ${escapeHtml(topic.author)}</span>
+                            <span><i class="fas fa-calendar-alt"></i> ${new Date(topic.date).toLocaleDateString()}</span>
+                            <span class="topic-category">${escapeHtml(topic.category)}</span>
+                        </div>
+                        ${tagsHtml ? `<div class="topic-tags">${tagsHtml}</div>` : ''}
+                        <div class="topic-excerpt">${escapeHtml(topic.content.substring(0, 100))}${topic.content.length>100?'...':''}</div>
+                        ${modActions}
+                    </div>
+                    <div class="topic-stats">
+                        <div><i class="fas fa-comment"></i> ${commentsCount}</div>
+                        <div><i class="fas fa-eye"></i> ${topic.views || 0}</div>
+                    </div>
+                `;
+                const deleteBtn = item.querySelector('.delete-topic');
+                if(deleteBtn) {
+                    deleteBtn.addEventListener('click', (e) => { e.stopPropagation(); deleteTopic(topic.id); });
+                }
+                item.addEventListener('click', (e) => { if(e.target.closest('.mod-actions')) return; openTopicView(topic.id); });
+                container.appendChild(item);
+            });
+        }
+        const paginationDiv = document.getElementById('pagination');
+        if(totalPages <= 1) paginationDiv.innerHTML = '';
+        else {
+            let pagHtml = '';
+            for(let i=1; i<=totalPages; i++) {
+                pagHtml += `<button class="pagination-btn ${i===currentPage ? 'active' : ''}" data-page="${i}">${i}</button>`;
+            }
+            paginationDiv.innerHTML = pagHtml;
+            document.querySelectorAll('.pagination-btn').forEach(btn => {
+                btn.addEventListener('click', (e) => { currentPage = parseInt(btn.dataset.page); renderTopicsList(); });
+            });
+        }
+    }
+
+    function deleteTopic(id) {
+        if(confirm("Удалить тему без возможности восстановления?")) {
+            topics = topics.filter(t => t.id !== id);
+            saveForumData();
+            renderAll();
+            showToast("Тема удалена");
+        }
+    }
+
+    // ---- Удаление комментария (только для модератора) ----
+    function deleteComment(topicId, commentId) {
+        if(!isModerator()) {
+            showToast("Недостаточно прав");
+            return;
+        }
+        const topic = topics.find(t => t.id === topicId);
+        if(!topic) return;
+        const commentIndex = topic.comments.findIndex(c => c.id == commentId);
+        if(commentIndex === -1) return;
+        if(confirm("Удалить этот комментарий?")) {
+            topic.comments.splice(commentIndex, 1);
+            saveForumData();
+            // Обновляем отображение темы
+            openTopicView(topicId);
+            showToast("Комментарий удалён");
+        }
+    }
+
+    function updateSidebar() {
+        const cats = {};
+        topics.forEach(t => { cats[t.category] = (cats[t.category] || 0) + 1; });
+        const catList = document.getElementById('categoriesList');
+        catList.innerHTML = '';
+        const allLi = document.createElement('li');
+        allLi.style.display = 'flex'; allLi.style.justifyContent = 'space-between'; allLi.style.cursor = 'pointer';
+        allLi.innerHTML = `<span>Все</span><span class="category-count">${topics.length}</span>`;
+        allLi.addEventListener('click', () => { currentFilter = 'all'; currentPage = 1; renderTopicsList(); updateSidebarActive('all'); });
+        catList.appendChild(allLi);
+        for(let [cat, count] of Object.entries(cats)) {
+            const li = document.createElement('li');
+            li.style.display = 'flex'; li.style.justifyContent = 'space-between'; li.style.cursor = 'pointer';
+            li.innerHTML = `<span>${cat}</span><span class="category-count">${count}</span>`;
+            li.addEventListener('click', () => { currentFilter = cat; currentPage = 1; renderTopicsList(); updateSidebarActive(cat); });
+            catList.appendChild(li);
+        }
+        function updateSidebarActive(activeCat) {
+            document.querySelectorAll('#categoriesList li').forEach(li => {
+                const text = li.querySelector('span:first-child').innerText;
+                if(text === 'Все' && activeCat === 'all') li.style.color = '#c084fc';
+                else if(text === activeCat) li.style.color = '#c084fc';
+                else li.style.color = '';
+            });
+        }
+        const recent = [...topics].sort((a,b) => new Date(b.date) - new Date(a.date)).slice(0,5);
+        const recentDiv = document.getElementById('recentTopics');
+        recentDiv.innerHTML = recent.map(t => `<div class="recent-topic-item" data-id="${t.id}"><div class="recent-topic-title">${escapeHtml(t.title)}</div><div class="recent-topic-meta">${escapeHtml(t.author)} · ${new Date(t.date).toLocaleDateString()}</div></div>`).join('');
+        document.querySelectorAll('.recent-topic-item').forEach(el => { el.addEventListener('click', () => openTopicView(parseInt(el.dataset.id))); });
+        const totalComments = topics.reduce((sum, t) => sum + (t.comments?.length || 0), 0);
+        const totalViews = topics.reduce((sum, t) => sum + (t.views || 0), 0);
+        document.getElementById('stats').innerHTML = `<div class="stat-row"><span>Всего тем:</span><span>${topics.length}</span></div><div class="stat-row"><span>Всего комментариев:</span><span>${totalComments}</span></div><div class="stat-row"><span>Просмотров:</span><span>${totalViews}</span></div>`;
+    }
+
+    function openTopicView(topicId) {
+        const topic = topics.find(t => t.id === topicId);
+        if(!topic) return;
+        topic.views = (topic.views || 0) + 1;
+        saveForumData();
+        document.getElementById('viewTopicTitle').innerText = topic.title;
+        const tagsStr = topic.tags ? topic.tags.map(t => `<span class="tag">${escapeHtml(t)}</span>`).join(' ') : '';
+        document.getElementById('viewTopicMeta').innerHTML = `<i class="fas fa-user"></i> ${escapeHtml(topic.author)} · <i class="fas fa-calendar-alt"></i> ${new Date(topic.date).toLocaleString()} · <i class="fas fa-eye"></i> ${topic.views} просмотров · <i class="fas fa-tag"></i> ${escapeHtml(topic.category)} ${tagsStr ? `· ${tagsStr}` : ''}`;
+        document.getElementById('viewTopicContent').innerHTML = `<div>${escapeHtml(topic.content)}</div>`;
+        const commentsList = document.getElementById('commentsList');
+        const comments = topic.comments || [];
+        document.getElementById('commentsCount').innerText = comments.length;
+        if(comments.length === 0) {
+            commentsList.innerHTML = '<div style="text-align:center; color:#8b8baa;">Пока нет комментариев. Будьте первым!</div>';
+        } else {
+            const moderator = isModerator();
+            commentsList.innerHTML = comments.map(com => `
+                <div class="comment-item" data-comment-id="${com.id}">
+                    <div class="comment-content">
+                        <div class="comment-author">${escapeHtml(com.author)}</div>
+                        <div class="comment-text">${escapeHtml(com.text)}</div>
+                        <div class="comment-date">${new Date(com.date).toLocaleString()}</div>
+                    </div>
+                    ${moderator ? `<button class="delete-comment-btn" data-comment-id="${com.id}"><i class="fas fa-trash"></i> Удалить</button>` : ''}
+                </div>
+            `).join('');
+            // Навешиваем обработчики на кнопки удаления комментариев
+            if(moderator) {
+                document.querySelectorAll('.delete-comment-btn').forEach(btn => {
+                    btn.addEventListener('click', (e) => {
+                        e.stopPropagation();
+                        const commentId = parseInt(btn.dataset.commentId);
+                        deleteComment(topic.id, commentId);
+                    });
+                });
+            }
+        }
+        document.getElementById('addCommentBtn').dataset.topicId = topicId;
+        document.getElementById('viewTopicModal').classList.add('active');
+    }
+
+    function createNewTopic() {
+        const can = canUserCreateTopic();
+        if(!can.allowed) { showToast(can.reason); return; }
+        const title = document.getElementById('topicTitle').value.trim();
+        const category = document.getElementById('topicCategory').value;
+        const content = document.getElementById('topicContent').value.trim();
+        const tags = Array.from(document.querySelectorAll('#tagCheckboxes input:checked')).map(cb => cb.value);
+        if(!title || !content) { showToast("Заполните заголовок и содержание"); return; }
+        const newTopic = { 
+            id: Date.now(), 
+            title, 
+            category, 
+            tags, 
+            content, 
+            author: currentUser.login, 
+            date: new Date().toISOString(), 
+            views: 0, 
+            comments: [] 
+        };
+        topics.unshift(newTopic);
+        saveForumData();
+        renderAll();
+        document.getElementById('topicModal').classList.remove('active');
+        document.getElementById('topicTitle').value = '';
+        document.getElementById('topicContent').value = '';
+        document.querySelectorAll('#tagCheckboxes input:checked').forEach(cb => cb.checked = false);
+        showToast("Тема создана!");
+    }
+
+    function addCommentToTopic() {
+        const canComment = canUserComment();
+        if(!canComment.allowed) { showToast(canComment.reason); return; }
+        const topicId = parseInt(document.getElementById('addCommentBtn').dataset.topicId);
+        const commentText = document.getElementById('newCommentText').value.trim();
+        if(!commentText) { showToast("Введите текст комментария"); return; }
+        const topic = topics.find(t => t.id === topicId);
+        if(topic) {
+            topic.comments = topic.comments || [];
+            const newComment = {
+                id: Date.now() + Math.floor(Math.random() * 10000),
+                author: currentUser.login,
+                text: commentText,
+                date: new Date().toISOString()
+            };
+            topic.comments.push(newComment);
+            saveForumData();
+            document.getElementById('newCommentText').value = '';
+            openTopicView(topicId);
+            renderAll();  // обновить статистику и кол-во комментариев в списке тем
+            showToast("Комментарий добавлен");
+        }
+    }
+
+    function renderAll() {
+        renderTopicsList();
+        updateSidebar();
+    }
+
+    function escapeHtml(str) { return str ? str.replace(/[&<>]/g, m => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;' }[m])) : ''; }
+    function showToast(msg) { const t = document.querySelector('.toast-notify'); if(t) t.remove(); const toast = document.createElement('div'); toast.className = 'toast-notify'; toast.innerHTML = `<i class="fas fa-info-circle"></i> ${msg}`; document.body.appendChild(toast); setTimeout(() => toast.remove(), 2500); }
+
+    function initForum() {
+        const userStr = localStorage.getItem('raidUser');
+        if(!userStr) { window.location.href = 'index.html'; return; }
+        currentUser = JSON.parse(userStr);
+        // Показываем ссылку на модераторскую панель, если есть права
+        if(isModerator()) {
+            const modLink = document.getElementById('moderatorLink');
+            if(modLink) modLink.style.display = 'inline-block';
+        }
+        loadForumData();
+
+        document.getElementById('newTopicBtn').addEventListener('click', () => {
+            const can = canUserCreateTopic();
+            if(!can.allowed) { showToast(can.reason); return; }
+            document.getElementById('topicModal').classList.add('active');
+        });
+        document.getElementById('saveTopicBtn').addEventListener('click', createNewTopic);
+        document.getElementById('closeTopicModal').addEventListener('click', () => document.getElementById('topicModal').classList.remove('active'));
+        document.getElementById('closeViewModal').addEventListener('click', () => document.getElementById('viewTopicModal').classList.remove('active'));
+        document.getElementById('closeCommentModal').addEventListener('click', () => document.getElementById('viewTopicModal').classList.remove('active'));
+        document.getElementById('addCommentBtn').addEventListener('click', addCommentToTopic);
+        document.getElementById('profileIcon').addEventListener('click', () => window.location.href = 'forum-profile.html');
+        document.getElementById('logoutBtn').addEventListener('click', () => { localStorage.removeItem('raidUser'); window.location.href = 'index.html'; });
+        document.getElementById('searchInput').addEventListener('input', (e) => { searchQuery = e.target.value; currentPage = 1; renderTopicsList(); });
+        document.getElementById('topicModal').addEventListener('click', (e) => { if(e.target === document.getElementById('topicModal')) document.getElementById('topicModal').classList.remove('active'); });
+        document.getElementById('viewTopicModal').addEventListener('click', (e) => { if(e.target === document.getElementById('viewTopicModal')) document.getElementById('viewTopicModal').classList.remove('active'); });
+    }
+    initForum();
+</script>
+</body>
+</html>

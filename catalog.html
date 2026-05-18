@@ -1,0 +1,885 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RAID | Каталог с группировками</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@3/dist/email.min.js"></script>
+    <script>
+        (function() {
+            emailjs.init("-PJzkqN0jode2-n3B");
+        })();
+    </script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            background-color: #0a0a12;
+            font-family: 'Inter', sans-serif;
+            color: #f0f0f0;
+            line-height: 1.5;
+        }
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: #10101a; }
+        ::-webkit-scrollbar-thumb { background: #6d28d9; border-radius: 8px; }
+        .container { max-width: 1400px; margin: 0 auto; padding: 0 24px; }
+        .header {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            background: rgba(10, 10, 18, 0.85);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid rgba(109, 40, 217, 0.3);
+            padding: 16px 0;
+        }
+        .header-content {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 16px;
+        }
+        .logo {
+            font-size: 28px;
+            font-weight: 800;
+            background: linear-gradient(135deg, #a855f7, #ec4899, #06b6d4);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            text-transform: uppercase;
+        }
+        .logo span { font-weight: 300; background: none; color: #fff; font-size: 22px; }
+        .nav {
+            display: flex;
+            gap: 32px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+        .nav a, .nav button {
+            text-decoration: none;
+            color: #e2e2e6;
+            font-weight: 500;
+            background: none;
+            border: none;
+            font-size: 15px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .nav a:hover, .nav button:hover { color: #c084fc; }
+        .header-icons { display: flex; gap: 20px; align-items: center; }
+        .icon-btn {
+            background: none;
+            border: none;
+            color: #e2e2e6;
+            font-size: 22px;
+            cursor: pointer;
+            position: relative;
+        }
+        .icon-btn:hover { color: #c084fc; transform: scale(1.05); }
+        .cart-badge {
+            position: absolute;
+            top: -8px;
+            right: -12px;
+            background: #ec4899;
+            color: white;
+            font-size: 11px;
+            font-weight: bold;
+            border-radius: 30px;
+            padding: 2px 6px;
+        }
+        .catalog-hero { padding: 50px 0 30px; text-align: center; }
+        .catalog-hero h1 { font-size: 48px; font-weight: 800; background: linear-gradient(135deg, #fff, #c084fc); -webkit-background-clip: text; background-clip: text; color: transparent; }
+        .filters-wrapper { display: flex; flex-direction: column; align-items: center; gap: 24px; margin: 20px 0 40px; }
+        .filter-buttons { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; }
+        .filter-btn {
+            background: rgba(20,20,32,0.6);
+            border: 1px solid rgba(109,40,217,0.4);
+            padding: 8px 20px;
+            border-radius: 40px;
+            color: #e2e2e6;
+            font-weight: 500;
+            cursor: pointer;
+        }
+        .filter-btn:hover, .filter-btn.active { background: #6d28d9; border-color: #c084fc; color: white; }
+        .subgroup-filters {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            justify-content: center;
+            margin-top: 10px;
+        }
+        .subgroup-btn {
+            background: rgba(20,20,32,0.4);
+            border: 1px solid rgba(168,85,247,0.5);
+            padding: 6px 18px;
+            border-radius: 30px;
+            font-size: 13px;
+            color: #c084fc;
+            cursor: pointer;
+            transition: 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .subgroup-btn img { width: 24px; height: 24px; object-fit: contain; }
+        .subgroup-btn:hover, .subgroup-btn.active {
+            background: #7c3aed;
+            color: white;
+            border-color: white;
+        }
+        .search-bar { display: flex; gap: 8px; width: 100%; max-width: 500px; }
+        .search-bar input { flex: 1; padding: 12px 20px; border-radius: 60px; border: 1px solid #2d2d44; background: #0f0f1a; color: white; outline: none; }
+        .search-bar button { background: #7c3aed; border: none; padding: 0 24px; border-radius: 60px; color: white; cursor: pointer; font-weight: 600; }
+        .products-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 32px; margin: 40px 0 60px; }
+        .product-card {
+            background: rgba(20,20,32,0.7);
+            backdrop-filter: blur(4px);
+            border-radius: 32px;
+            padding: 20px;
+            transition: 0.3s;
+            border: 1px solid rgba(109,40,217,0.3);
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+        }
+        .product-card:hover { transform: translateY(-8px); border-color: #a855f7; background: rgba(30,30,48,0.85); }
+        .product-image { width: 100%; height: 260px; object-fit: cover; border-radius: 24px; background: #111116; margin-bottom: 16px; border: 1px solid rgba(168,85,247,0.4); }
+        .product-title { font-size: 22px; font-weight: 700; margin: 8px 0 4px; }
+        .product-game { font-size: 13px; color: #a78bfa; margin-bottom: 10px; }
+        .product-price { font-size: 26px; font-weight: 800; margin: 8px 0 12px; color: #facc15; }
+        .audio-player {
+            background: rgba(0,0,0,0.5);
+            border-radius: 60px;
+            padding: 8px 12px;
+            margin-top: auto;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            border: 1px solid #6d28d9;
+        }
+        .play-btn {
+            background: #7c3aed;
+            border: none;
+            color: white;
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            cursor: pointer;
+        }
+        .play-btn:hover { background: #c084fc; }
+        .track-name { font-size: 12px; flex: 1; text-align: left; font-weight: 500; opacity: 0.9; overflow: hidden; text-overflow: ellipsis; }
+        .cart-btn-card {
+            background: linear-gradient(95deg, #6d28d9, #c026d3);
+            border: none;
+            padding: 10px;
+            border-radius: 40px;
+            font-weight: 600;
+            color: white;
+            cursor: pointer;
+            margin-top: 12px;
+        }
+        .cart-btn-card:hover { background: #a855f7; }
+        .no-results { text-align: center; padding: 60px; color: #8b8baa; }
+        .cart-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.7); backdrop-filter: blur(5px); z-index: 200;
+            display: flex; justify-content: flex-end; opacity: 0; visibility: hidden; transition: 0.3s;
+        }
+        .cart-overlay.open { opacity: 1; visibility: visible; }
+        .cart-drawer {
+            width: 100%; max-width: 450px; background: #0f0f1a; height: 100%; padding: 24px;
+            display: flex; flex-direction: column; border-left: 1px solid #6d28d9;
+        }
+        .cart-header { display: flex; justify-content: space-between; margin-bottom: 24px; border-bottom: 1px solid #2d2d44; padding-bottom: 16px; }
+        .cart-close { background: none; border: none; color: #c084fc; font-size: 28px; cursor: pointer; }
+        .cart-items { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 16px; margin-bottom: 20px; }
+        .cart-item { display: flex; gap: 12px; background: rgba(30,30,48,0.6); border-radius: 24px; padding: 12px; }
+        .cart-item-img { width: 60px; height: 60px; object-fit: cover; border-radius: 16px; }
+        .cart-item-info { flex: 1; }
+        .cart-item-title { font-weight: 700; }
+        .cart-item-game { font-size: 12px; color: #a78bfa; }
+        .cart-item-price { color: #facc15; }
+        .cart-item-remove { background: none; border: none; color: #ec4899; cursor: pointer; font-size: 18px; }
+        .cart-footer { border-top: 1px solid #2d2d44; padding-top: 20px; }
+        .cart-total { font-size: 22px; font-weight: 700; margin-bottom: 20px; text-align: right; }
+        .checkout-btn { background: #7c3aed; width: 100%; padding: 14px; border: none; border-radius: 60px; color: white; font-weight: bold; cursor: pointer; }
+        .empty-cart { text-align: center; color: #8b8baa; padding: 40px; }
+        .order-form-modal {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); backdrop-filter: blur(8px); z-index: 250;
+            display: flex; align-items: center; justify-content: center; opacity: 0; visibility: hidden; transition: 0.3s;
+        }
+        .order-form-modal.open { opacity: 1; visibility: visible; }
+        .order-form-container {
+            background: #11111c; border-radius: 32px; width: 90%; max-width: 550px; max-height: 85vh; overflow-y: auto; padding: 32px;
+            border: 1px solid #6d28d9;
+        }
+        .order-form-container h3 { font-size: 28px; margin-bottom: 20px; text-align: center; }
+        .form-group { margin-bottom: 18px; }
+        .order-form-container label { display: block; margin-bottom: 6px; color: #c084fc; }
+        .order-form-container input, .order-form-container textarea {
+            width: 100%; padding: 12px 16px; border-radius: 28px; border: 1px solid #2d2d44; background: #1a1a2a; color: white;
+        }
+        .order-summary { background: rgba(168,85,247,0.1); border-radius: 20px; padding: 12px; margin: 16px 0; font-size: 14px; }
+        .submit-order-btn { background: linear-gradient(95deg, #6d28d9, #c026d3); width: 100%; padding: 14px; border: none; border-radius: 60px; font-weight: bold; color: white; cursor: pointer; margin-top: 10px; }
+        .close-form-btn { background: none; border: 1px solid #6d28d9; width: 100%; padding: 10px; border-radius: 60px; margin-top: 12px; color: #c084fc; cursor: pointer; }
+        .newsletter { margin: 40px 0; background: linear-gradient(120deg, #10101a, #0b0b14); border-radius: 48px; padding: 48px 32px; text-align: center; border: 1px solid rgba(168,85,247,0.3); }
+        .newsletter h3 { font-size: 28px; }
+        .newsletter-form { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 28px; }
+        .newsletter-form input { padding: 14px 24px; border-radius: 80px; border: 1px solid #2d2d44; background: #0f0f1a; color: white; width: 300px; }
+        .newsletter-form button { background: #7c3aed; border: none; padding: 14px 32px; border-radius: 80px; font-weight: bold; color: white; cursor: pointer; }
+        .footer {
+            padding: 50px 0 30px;
+            border-top: 1px solid #1f1f2e;
+        }
+        .footer-grid {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            gap: 32px;
+        }
+        .footer-col h4 { margin-bottom: 16px; }
+        .footer-col p, .footer-col a { color: #9ca3af; text-decoration: none; font-size: 14px; display: block; margin: 8px 0; }
+        .socials i { font-size: 22px; margin-right: 20px; cursor: pointer; }
+        .copyright { text-align: center; padding-top: 40px; color: #5b5b78; font-size: 13px; }
+        .toast-notify {
+            position: fixed; bottom: 30px; right: 30px; background: #1f1b2e; backdrop-filter: blur(16px); padding: 12px 24px;
+            border-radius: 50px; color: #c084fc; border-left: 4px solid #ec4899; z-index: 300; animation: fadeUp 0.3s ease;
+        }
+        @keyframes fadeUp { from { opacity:0; transform:translateY(20px); } to { opacity:1; transform:translateY(0); } }
+        @media (max-width:800px) { .catalog-hero h1 { font-size:32px; } .product-image { height:220px; } }
+    </style>
+</head>
+<body>
+<script>
+    if(!localStorage.getItem('raidUser')) window.location.href = 'index.html';
+</script>
+
+<header class="header">
+    <div class="container header-content">
+        <div class="logo">RAID<span> | figures</span></div>
+        <div class="nav">
+            <a href="index.html">Главная</a>
+            <a href="promotions.html">Акции</a>
+            <button id="logoutCatalogBtn" style="background:none; border:none; color:#e2e2e6; font-weight:500;">Выйти</button>
+        </div>
+        <div class="header-icons">
+            <button class="icon-btn" id="cartIconBtn"><i class="fas fa-shopping-cart"></i><span id="cartCountBadge" class="cart-badge">0</span></button>
+            <button class="icon-btn" id="profileIcon"><i class="fas fa-user-astronaut"></i></button>
+        </div>
+    </div>
+</header>
+
+<main>
+    <div class="container">
+        <div class="catalog-hero"><h1>⚔️ RAID коллекции ⚔️</h1></div>
+        <div class="filters-wrapper">
+            <div class="filter-buttons" id="filterButtons"></div>
+            <div id="subgroupContainer" class="subgroup-filters" style="display: none;"></div>
+            <div class="search-bar">
+                <input type="text" id="searchInput" placeholder="Поиск по имени или игре...">
+                <button id="searchSubmit"><i class="fas fa-search"></i> Найти</button>
+            </div>
+        </div>
+        <div id="productsContainer" class="products-grid"></div>
+        <div id="noResults" class="no-results" style="display:none;">😔 Ничего не найдено.</div>
+    </div>
+    <div class="container">
+        <div class="newsletter">
+            <i class="fas fa-envelope-open-text" style="font-size:40px; color:#a855f7;"></i>
+            <h3>Стань участником RAID-гильдии</h3>
+            <p>Персональные скидки и свежие релизы</p>
+            <div class="newsletter-form">
+                <input type="email" placeholder="Твой email" id="subEmailCatalog">
+                <button id="subBtnCatalog">Подписаться <i class="fas fa-bolt"></i></button>
+            </div>
+        </div>
+    </div>
+</main>
+
+<footer class="footer">
+    <div class="container">
+        <div class="footer-grid">
+            <div class="footer-col"><h4>RAID Figures</h4><p>Магазин коллекционных фигурок</p><div class="socials"><i class="fab fa-discord"></i><i class="fab fa-telegram"></i><i class="fab fa-instagram"></i></div></div>
+            <div class="footer-col"><h4>Магазин</h4><a href="#">Каталог</a><a href="#">Акции</a></div>
+            <div class="footer-col"><h4>Поддержка</h4><a href="#">Возврат</a></div>
+            <div class="footer-col"><h4>Контакты</h4><p><i class="fas fa-phone-alt"></i> +7 (800) 555-35-35</p><p><i class="fas fa-envelope"></i> raidfigures@gmail.com</p></div>
+        </div>
+        <div class="copyright">© 2025 RAID Figures — коллекционируй легенды.</div>
+    </div>
+</footer>
+
+<div id="cartOverlay" class="cart-overlay"><div class="cart-drawer"><div class="cart-header"><h2>Корзина</h2><button class="cart-close" id="closeCartBtn">&times;</button></div><div id="cartItemsList" class="cart-items"></div><div class="cart-footer"><div class="cart-total">Итого: <span id="cartTotal">0</span> ₽</div><button id="checkoutBtn" class="checkout-btn">Оформить заказ</button></div></div></div>
+<div id="orderFormModal" class="order-form-modal"><div class="order-form-container"><h3>Оформление заказа</h3><form id="orderForm"><div class="form-group"><label>Ваше имя *</label><input type="text" name="name" required></div><div class="form-group"><label>Email *</label><input type="email" name="email" required></div><div class="form-group"><label>Телефон *</label><input type="tel" name="phone" required></div><div class="form-group"><label>Адрес доставки *</label><input type="text" name="address" required></div><div class="form-group"><label>Комментарий</label><textarea name="comment" rows="3"></textarea></div><div class="order-summary" id="orderSummaryPreview"></div><button type="submit" class="submit-order-btn">Отправить заказ на почту</button><button type="button" class="close-form-btn" id="closeFormBtn">Закрыть</button></form></div></div>
+
+<script>
+    // ---------- ЭТАЛОННЫЙ МАССИВ ТОВАРОВ (с добавленным Escape from Tarkov) ----------
+    const DEFAULT_PRODUCTS = [
+        // The Witcher 3
+        { id: 1, name: "Геральт", game: "The Witcher 3", price: 4990, img: "img/The Witcher 3/Geralt.png", audioSrc: "music/The Witcher/The Witcher 3 - Steel For Humans.mp3" },
+        { id: 2, name: "Цири", game: "The Witcher 3", price: 5690, img: "img/The Witcher 3/Ciri.png", audioSrc: "https://www.soundjay.com/misc/sounds/sword-clash-01.mp3" },
+        { id: 3, name: "Весемир", game: "The Witcher 3", price: 4690, img: "img/The Witcher 3/Vesemir.png", audioSrc: "https://www.soundjay.com/misc/sounds/sword-clash-01.mp3" },
+        { id: 4, name: "Ламберт", game: "The Witcher 3", price: 5690, img: "img/The Witcher 3/Lambert.png", audioSrc: "https://www.soundjay.com/misc/sounds/sword-clash-01.mp3" },
+        { id: 5, name: "Геральт из Ривии", game: "The Witcher 3", price: 16900, img: "img/The Witcher 3/Geralt of Rivia.png", audioSrc: "https://www.soundjay.com/misc/sounds/sword-clash-01.mp3" },
+        { id: 6, name: "Эскель", game: "The Witcher 3", price: 7900, img: "img/The Witcher 3/Eskel.png", audioSrc: "https://www.soundjay.com/misc/sounds/sword-clash-01.mp3" },
+        { id: 7, name: "Эредин", game: "The Witcher 3", price: 10900, img: "img/The Witcher 3/Wild Hunt.png", audioSrc: "https://www.soundjay.com/misc/sounds/sword-clash-01.mp3" },
+        // Warhammer 40k
+        { id: 30, name: "Титан", game: "Warhammer 40k", price: 13990, img: "img/Warhammer/Titan.png", audioSrc: "music/Warhammer/Warhammer 40K - Black Templars Hell March.mp3" },
+        { id: 31, name: "Темпестус", game: "Warhammer 40k", price: 4290, img: "img/Warhammer/Tempestus.png", audioSrc: "music/Warhammer/Warhammer 40K - Черный Легион.mp3" },
+        { id: 32, name: "Имперский Гвардеец", game: "Warhammer 40k", price: 7290, img: "img/Warhammer/Imperial Guard.png", audioSrc: "music/Warhammer/Warhammer 40k - Imperial Guard song.mp3" },
+        { id: 33, name: "Ультрамар", game: "Warhammer 40k", price: 9290, img: "img/Warhammer/Ultramar.png", audioSrc: "music/Warhammer/Jesper Kyd - Warhammer 40K_ Darktide OST - Disposal Unit [EXTENDED MIX].mp3" },
+        // S.T.A.L.K.E.R. 2
+        { id: 60, name: "Бандит", game: "S.T.A.L.K.E.R. 2", price: 3490, img: "img/Stalker 2/Bandit.png", audioSrc: "https://www.soundjay.com/misc/sounds/arrow-shot-03.mp3" },
+        { id: 61, name: "Гопник", game: "S.T.A.L.K.E.R. 2", price: 2990, img: "img/Stalker 2/Banidt 2.png", audioSrc: "https://www.soundjay.com/misc/sounds/laser-gun-02.mp3" },
+        { id: 62, name: "Болотный Доктор", game: "S.T.A.L.K.E.R. 2", price: 2990, img: "img/Stalker 2/Bolotny Doctor.png", audioSrc: "https://www.soundjay.com/misc/sounds/laser-gun-02.mp3" },
+        { id: 63, name: "Боров", game: "S.T.A.L.K.E.R. 2", price: 2990, img: "img/Stalker 2/Borov.png", audioSrc: "https://www.soundjay.com/misc/sounds/laser-gun-02.mp3" },
+        { id: 64, name: "Контроллер Ремейк", game: "S.T.A.L.K.E.R. 2", price: 2990, img: "img/Stalker 2/Controller Remake.png", audioSrc: "https://www.soundjay.com/misc/sounds/laser-gun-02.mp3" },
+        { id: 65, name: "Контроллер", game: "S.T.A.L.K.E.R. 2", price: 2990, img: "img/Stalker 2/Controller.png", audioSrc: "https://www.soundjay.com/misc/sounds/laser-gun-02.mp3" },
+        { id: 66, name: "Чистонебовец штурмовик", game: "S.T.A.L.K.E.R. 2", price: 2990, img: "img/Stalker 2/Csky 2.png", audioSrc: "https://www.soundjay.com/misc/sounds/laser-gun-02.mp3" },
+        { id: 67, name: "Чистонебовец", game: "S.T.A.L.K.E.R. 2", price: 2990, img: "img/Stalker 2/Csky.png", audioSrc: "https://www.soundjay.com/misc/sounds/laser-gun-02.mp3" },
+        { id: 68, name: "Дегтярев", game: "S.T.A.L.K.E.R. 2", price: 2990, img: "img/Stalker 2/Degtyarov.png", audioSrc: "https://www.soundjay.com/misc/sounds/laser-gun-02.mp3" },
+        { id: 69, name: "Долговец в Экзоскелете", game: "S.T.A.L.K.E.R. 2", price: 2990, img: "img/Stalker 2/Dolg Exo.png", audioSrc: "https://www.soundjay.com/misc/sounds/laser-gun-02.mp3" },
+        { id: 70, name: "Долговец", game: "S.T.A.L.K.E.R. 2", price: 2990, img: "img/Stalker 2/Dolg.png", audioSrc: "https://www.soundjay.com/misc/sounds/laser-gun-02.mp3" },
+        { id: 71, name: "Эколог Научный персонал НИИЧАЗ", game: "S.T.A.L.K.E.R. 2", price: 2990, img: "img/Stalker 2/Ecolog.png", audioSrc: "https://www.soundjay.com/misc/sounds/laser-gun-02.mp3" },
+        { id: 72, name: "Эколог Старший Научный сотрудник НИИЧАЗ", game: "S.T.A.L.K.E.R. 2", price: 2990, img: "img/Stalker 2/Ecologist Blue.png", audioSrc: "https://www.soundjay.com/misc/sounds/laser-gun-02.mp3" },
+        { id: 73, name: "Эколог Младший Научный сотрудник НИИЧАЗ", game: "S.T.A.L.K.E.R. 2", price: 2990, img: "img/Stalker 2/Ecologist White.png", audioSrc: "https://www.soundjay.com/misc/sounds/laser-gun-02.mp3" },
+        { id: 74, name: "Эколог Научный сотрудник НИИЧаЗ", game: "S.T.A.L.K.E.R. 2", price: 2990, img: "img/Stalker 2/Ecologist.png", audioSrc: "https://www.soundjay.com/misc/sounds/laser-gun-02.mp3" },
+        { id: 75, name: "Свободовец в Экзоскелете", game: "S.T.A.L.K.E.R. 2", price: 2990, img: "img/Stalker 2/Freedom Exo.png", audioSrc: "https://www.soundjay.com/misc/sounds/laser-gun-02.mp3" },
+        { id: 76, name: "Свободовец в Севе", game: "S.T.A.L.K.E.R. 2", price: 2990, img: "img/Stalker 2/Freedom Seva.png", audioSrc: "https://www.soundjay.com/misc/sounds/laser-gun-02.mp3" },
+        { id: 77, name: "Свободовец", game: "S.T.A.L.K.E.R. 2", price: 2990, img: "img/Stalker 2/Freedom.png", audioSrc: "https://www.soundjay.com/misc/sounds/laser-gun-02.mp3" },
+        { id: 78, name: "Лукаш", game: "S.T.A.L.K.E.R. 2", price: 2990, img: "img/Stalker 2/Lucash.png", audioSrc: "https://www.soundjay.com/misc/sounds/laser-gun-02.mp3" },
+        { id: 79, name: "Наёмник", game: "S.T.A.L.K.E.R. 2", price: 2990, img: "img/Stalker 2/Merc 2.png", audioSrc: "https://www.soundjay.com/misc/sounds/laser-gun-02.mp3" },
+        { id: 80, name: "Разведчик Наёмник", game: "S.T.A.L.K.E.R. 2", price: 2990, img: "img/Stalker 2/Merc.png", audioSrc: "https://www.soundjay.com/misc/sounds/laser-gun-02.mp3" },
+        { id: 81, name: "СОП", game: "S.T.A.L.K.E.R. 2", price: 2990, img: "img/Stalker 2/Mil.png", audioSrc: "https://www.soundjay.com/misc/sounds/laser-gun-02.mp3" },
+        { id: 82, name: "Монолитовец в Экзоскелете Новый", game: "S.T.A.L.K.E.R. 2", price: 2990, img: "img/Stalker 2/Mono Exo New.png", audioSrc: "https://www.soundjay.com/misc/sounds/laser-gun-02.mp3" },
+        { id: 83, name: "Монолитовец в Экзоскелете", game: "S.T.A.L.K.E.R. 2", price: 2990, img: "img/Stalker 2/Mono Exo.png", audioSrc: "https://www.soundjay.com/misc/sounds/laser-gun-02.mp3" },
+        { id: 84, name: "Монолитовец", game: "S.T.A.L.K.E.R. 2", price: 2990, img: "img/Stalker 2/Mono.png", audioSrc: "https://www.soundjay.com/misc/sounds/laser-gun-02.mp3" },
+        { id: 85, name: "Учёный О-Сознание", game: "S.T.A.L.K.E.R. 2", price: 2990, img: "img/Stalker 2/Osoz.png", audioSrc: "https://www.soundjay.com/misc/sounds/laser-gun-02.mp3" },
+        { id: 86, name: "Шрам", game: "S.T.A.L.K.E.R. 2", price: 2990, img: "img/Stalker 2/Shram.png", audioSrc: "https://www.soundjay.com/misc/sounds/laser-gun-02.mp3" },
+        { id: 87, name: "Стрелок", game: "S.T.A.L.K.E.R. 2", price: 2990, img: "img/Stalker 2/Strelok.png", audioSrc: "https://www.soundjay.com/misc/sounds/laser-gun-02.mp3" },
+        { id: 88, name: "Волкодав", game: "S.T.A.L.K.E.R. 2", price: 2990, img: "img/Stalker 2/Volcodav.png", audioSrc: "https://www.soundjay.com/misc/sounds/laser-gun-02.mp3" },
+        { id: 89, name: "Сталкер", game: "S.T.A.L.K.E.R. 2", price: 2990, img: "img/Stalker 2/Stalker.png", audioSrc: "https://www.soundjay.com/misc/sounds/laser-gun-02.mp3" },
+        { id: 90, name: "Кровосос", game: "S.T.A.L.K.E.R. 2", price: 2990, img: "img/Stalker 2/Krovosos.png", audioSrc: "https://www.soundjay.com/misc/sounds/laser-gun-02.mp3" },
+        { id: 91, name: "Псевдогигант", game: "S.T.A.L.K.E.R. 2", price: 2990, img: "img/Stalker 2/Pseudogiant.png", audioSrc: "https://www.soundjay.com/misc/sounds/laser-gun-02.mp3" },
+        // Stalcraft
+        { id: 92, name: "Вождь Зари", game: "Stalcraft", price: 2790, img: "img/Stalcraft/modelStalcraft/Zary/Вождь Зари.png", audioSrc: "https://www.soundjay.com/misc/sounds/pop-04.mp3" },
+        { id: 93, name: "Гончий Зари", game: "Stalcraft", price: 2790, img: "img/Stalcraft/modelStalcraft/Zary/Гончий Зари.png", audioSrc: "https://www.soundjay.com/misc/sounds/pop-04.mp3" },
+        { id: 94, name: "Орион Зари", game: "Stalcraft", price: 2790, img: "img/Stalcraft/modelStalcraft/Zary/Орион Зари.png", audioSrc: "https://www.soundjay.com/misc/sounds/pop-04.mp3" },
+        { id: 95, name: "Прометей Зари", game: "Stalcraft", price: 2790, img: "img/Stalcraft/modelStalcraft/Zary/Прометей Зари.png", audioSrc: "https://www.soundjay.com/misc/sounds/pop-04.mp3" },
+        { id: 96, name: "Сева Зари", game: "Stalcraft", price: 2790, img: "img/Stalcraft/modelStalcraft/Zary/Сева Зари.png", audioSrc: "https://www.soundjay.com/misc/sounds/pop-04.mp3" },
+        { id: 97, name: "Центурион Зари", game: "Stalcraft", price: 2790, img: "img/Stalcraft/modelStalcraft/Zary/Центурион Зари.png", audioSrc: "https://www.soundjay.com/misc/sounds/pop-04.mp3" },
+        { id: 98, name: "Авангард Рубежа", game: "Stalcraft", price: 2790, img: "img/Stalcraft/modelStalcraft/Rybej/Авангард Рубежа.png", audioSrc: "https://www.soundjay.com/misc/sounds/pop-04.mp3" },
+        { id: 99, name: "Гранит Рубежа", game: "Stalcraft", price: 2790, img: "img/Stalcraft/modelStalcraft/Rybej/Гранит Рубежа.png", audioSrc: "https://www.soundjay.com/misc/sounds/pop-04.mp3" },
+        { id: 100, name: "Ковчег Рубежа", game: "Stalcraft", price: 2790, img: "img/Stalcraft/modelStalcraft/Rybej/Ковчег Рубежа.png", audioSrc: "https://www.soundjay.com/misc/sounds/pop-04.mp3" },
+        { id: 101, name: "Сева Рубежа", game: "Stalcraft", price: 2790, img: "img/Stalcraft/modelStalcraft/Rybej/Сева Рубежа.png", audioSrc: "https://www.soundjay.com/misc/sounds/pop-04.mp3" },
+        { id: 102, name: "Следак Рубежа", game: "Stalcraft", price: 2790, img: "img/Stalcraft/modelStalcraft/Rybej/Следак Рубежа.png", audioSrc: "https://www.soundjay.com/misc/sounds/pop-04.mp3" },
+        { id: 103, name: "Центурион Рубежа", game: "Stalcraft", price: 2790, img: "img/Stalcraft/modelStalcraft/Rybej/Центурион Рубежа.png", audioSrc: "https://www.soundjay.com/misc/sounds/pop-04.mp3" },
+        { id: 104, name: "Апостол Завета", game: "Stalcraft", price: 2790, img: "img/Stalcraft/modelStalcraft/Zavet/Апостол Завета.png", audioSrc: "https://www.soundjay.com/misc/sounds/pop-04.mp3" },
+        { id: 105, name: "Миссионер Завета", game: "Stalcraft", price: 2790, img: "img/Stalcraft/modelStalcraft/Zavet/Миссионер Завета.png", audioSrc: "https://www.soundjay.com/misc/sounds/pop-04.mp3" },
+        { id: 106, name: "Пересвет Завета", game: "Stalcraft", price: 2790, img: "img/Stalcraft/modelStalcraft/Zavet/Пересвет Завета.png", audioSrc: "https://www.soundjay.com/misc/sounds/pop-04.mp3" },
+        { id: 107, name: "Сева Завета", game: "Stalcraft", price: 2790, img: "img/Stalcraft/modelStalcraft/Zavet/Сева Завета.png", audioSrc: "https://www.soundjay.com/misc/sounds/pop-04.mp3" },
+        { id: 108, name: "Храмовник Завета", game: "Stalcraft", price: 2790, img: "img/Stalcraft/modelStalcraft/Zavet/Храмовник Завета.png", audioSrc: "https://www.soundjay.com/misc/sounds/pop-04.mp3" },
+        { id: 109, name: "Центурион Завета", game: "Stalcraft", price: 2790, img: "img/Stalcraft/modelStalcraft/Zavet/Центурион Завета.png", audioSrc: "https://www.soundjay.com/misc/sounds/pop-04.mp3" },
+        { id: 110, name: "Каратель Наёмников", game: "Stalcraft", price: 2790, img: "img/Stalcraft/modelStalcraft/Merc/Каратель Наёмников.png", audioSrc: "https://www.soundjay.com/misc/sounds/pop-04.mp3" },
+        { id: 111, name: "Навигатор Наёмников", game: "Stalcraft", price: 2790, img: "img/Stalcraft/modelStalcraft/Merc/Навигатор Наёмников.png", audioSrc: "https://www.soundjay.com/misc/sounds/pop-04.mp3" },
+        { id: 112, name: "Рейтар Наёмников", game: "Stalcraft", price: 2790, img: "img/Stalcraft/modelStalcraft/Merc/Рейтар Наёмников.png", audioSrc: "https://www.soundjay.com/misc/sounds/pop-04.mp3" },
+        { id: 113, name: "Ронин Наёмников", game: "Stalcraft", price: 2790, img: "img/Stalcraft/modelStalcraft/Merc/Ронин Наёмников.png", audioSrc: "https://www.soundjay.com/misc/sounds/pop-04.mp3" },
+        { id: 114, name: "Сева Наёмников", game: "Stalcraft", price: 2790, img: "img/Stalcraft/modelStalcraft/Merc/Сева Наёмников.png", audioSrc: "https://www.soundjay.com/misc/sounds/pop-04.mp3" },
+        { id: 115, name: "Центурион Наёмников", game: "Stalcraft", price: 2790, img: "img/Stalcraft/modelStalcraft/Merc/Центурион Наёмников.png", audioSrc: "https://www.soundjay.com/misc/sounds/pop-04.mp3" },
+        { id: 116, name: "Авангард Сталкеров", game: "Stalcraft", price: 2790, img: "img/Stalcraft/modelStalcraft/Stalker/Авангард Сталкеров.png", audioSrc: "https://www.soundjay.com/misc/sounds/pop-04.mp3" },
+        { id: 117, name: "Вождь Сталкеров", game: "Stalcraft", price: 2790, img: "img/Stalcraft/modelStalcraft/Stalker/Вождь Сталкеров.png", audioSrc: "https://www.soundjay.com/misc/sounds/pop-04.mp3" },
+        { id: 118, name: "Гончий Сталкеров", game: "Stalcraft", price: 2790, img: "img/Stalcraft/modelStalcraft/Stalker/Гончий Сталкеров.png", audioSrc: "https://www.soundjay.com/misc/sounds/pop-04.mp3" },
+        { id: 119, name: "Гранит Сталкеров", game: "Stalcraft", price: 2790, img: "img/Stalcraft/modelStalcraft/Stalker/Гранит Сталкеров.png", audioSrc: "https://www.soundjay.com/misc/sounds/pop-04.mp3" },
+        { id: 120, name: "Ковчег Сталкеров", game: "Stalcraft", price: 2790, img: "img/Stalcraft/modelStalcraft/Stalker/Ковчег Сталкеров.png", audioSrc: "https://www.soundjay.com/misc/sounds/pop-04.mp3" },
+        { id: 121, name: "Орион Сталкеров", game: "Stalcraft", price: 2790, img: "img/Stalcraft/modelStalcraft/Stalker/Орион Сталкеров.png", audioSrc: "https://www.soundjay.com/misc/sounds/pop-04.mp3" },
+        { id: 122, name: "Прометей Сталкеров", game: "Stalcraft", price: 2790, img: "img/Stalcraft/modelStalcraft/Stalker/Прометей Сталкеров.png", audioSrc: "https://www.soundjay.com/misc/sounds/pop-04.mp3" },
+        { id: 123, name: "Сева Сталкеров", game: "Stalcraft", price: 2790, img: "img/Stalcraft/modelStalcraft/Stalker/Сева Сталкеров.png", audioSrc: "https://www.soundjay.com/misc/sounds/pop-04.mp3" },
+        { id: 124, name: "Следак Сталкеров", game: "Stalcraft", price: 2790, img: "img/Stalcraft/modelStalcraft/Stalker/Следак Сталкеров.png", audioSrc: "https://www.soundjay.com/misc/sounds/pop-04.mp3" },
+        { id: 125, name: "Центурион Сталкеров", game: "Stalcraft", price: 3190, img: "img/Stalcraft/modelStalcraft/Stalker/Центурион Сталкеров.png", audioSrc: "https://www.soundjay.com/misc/sounds/cymbal-crash-02.mp3" },
+        { id: 126, name: "Апостол Бандитов", game: "Stalcraft", price: 2790, img: "img/Stalcraft/modelStalcraft/Bandit/Апостол Бандитов.png", audioSrc: "https://www.soundjay.com/misc/sounds/pop-04.mp3" },
+        { id: 127, name: "Каратель Бандитов", game: "Stalcraft", price: 2790, img: "img/Stalcraft/modelStalcraft/Bandit/Каратель Бандитов.png", audioSrc: "https://www.soundjay.com/misc/sounds/pop-04.mp3" },
+        { id: 128, name: "Миссионер Бандитов", game: "Stalcraft", price: 2790, img: "img/Stalcraft/modelStalcraft/Bandit/Миссионер Бандитов.png", audioSrc: "https://www.soundjay.com/misc/sounds/pop-04.mp3" },
+        { id: 129, name: "Навигатор Бандитов", game: "Stalcraft", price: 2790, img: "img/Stalcraft/modelStalcraft/Bandit/Навигатор Бандитов.png", audioSrc: "https://www.soundjay.com/misc/sounds/pop-04.mp3" },
+        { id: 130, name: "Пересвет Бандитов", game: "Stalcraft", price: 2790, img: "img/Stalcraft/modelStalcraft/Bandit/Пересвет Бандитов.png", audioSrc: "https://www.soundjay.com/misc/sounds/pop-04.mp3" },
+        { id: 131, name: "Рейтар Бандитов", game: "Stalcraft", price: 2790, img: "img/Stalcraft/modelStalcraft/Bandit/Рейтар Бандитов.png", audioSrc: "https://www.soundjay.com/misc/sounds/pop-04.mp3" },
+        { id: 132, name: "Ронин Бандитов", game: "Stalcraft", price: 2790, img: "img/Stalcraft/modelStalcraft/Bandit/Ронин Бандитов.png", audioSrc: "https://www.soundjay.com/misc/sounds/pop-04.mp3" },
+        { id: 133, name: "Сева Бандитов", game: "Stalcraft", price: 2790, img: "img/Stalcraft/modelStalcraft/Bandit/Сева Бандитов.png", audioSrc: "https://www.soundjay.com/misc/sounds/pop-04.mp3" },
+        { id: 134, name: "Храмовник Бандитов", game: "Stalcraft", price: 2790, img: "img/Stalcraft/modelStalcraft/Bandit/Храмовник Бандитов.png", audioSrc: "https://www.soundjay.com/misc/sounds/pop-04.mp3" },
+        { id: 135, name: "Центурион Бандитов", game: "Stalcraft", price: 3190, img: "img/Stalcraft/modelStalcraft/Bandit/Центурион Бандитов.png", audioSrc: "https://www.soundjay.com/misc/sounds/cymbal-crash-02.mp3" },
+        // DayZ
+        { id: 140, name: "Выживший (Камуфляж)", game: "DayZ", price: 2590, img: "https://fakeimg.pl/300x200/4a6741/ffffff?text=Survivor&font=lato", audioSrc: "https://www.soundjay.com/misc/sounds/climbing-rope-01.mp3" },
+        { id: 141, name: "Зомби-заражённый", game: "DayZ", price: 1990, img: "https://fakeimg.pl/300x200/4a2e2e/ffffff?text=Zombie&font=lato", audioSrc: "https://www.soundjay.com/misc/sounds/fight-02.mp3" },
+        // Call of Duty
+        { id: 170, name: "Кэпитал Прайс (MW2)", game: "Call of Duty", price: 2890, img: "https://fakeimg.pl/300x200/2b2b2b/ffffff?text=Price&font=lato", audioSrc: "https://www.soundjay.com/misc/sounds/laser-gun-02.mp3" },
+        { id: 171, name: "Гоуст (Ghost)", game: "Call of Duty", price: 3090, img: "https://fakeimg.pl/300x200/3d3d3d/ffffff?text=Ghost&font=lato", audioSrc: "https://www.soundjay.com/misc/sounds/electronic-sfx-03.mp3" },
+        // Metro Exodus
+        { id: 190, name: "Артём (Герой)", game: "Metro Exodus", price: 3490, img: "https://fakeimg.pl/300x200/2c3e50/ffffff?text=Artyom&font=lato", audioSrc: "https://www.soundjay.com/misc/sounds/axe-swing-02.mp3" },
+        { id: 191, name: "Анна (Снайпер)", game: "Metro Exodus", price: 3290, img: "https://fakeimg.pl/300x200/4a6741/ffffff?text=Anna&font=lato", audioSrc: "https://www.soundjay.com/misc/sounds/arrow-shot-03.mp3" },
+        
+        // ----- НОВАЯ ИГРА: Escape from Tarkov -----
+        { id: 200, name: "USEC Оперативник", game: "Escape from Tarkov", price: 4990, img: "https://fakeimg.pl/300x200/2c5f2d/ffffff?text=USEC&font=lato", audioSrc: "https://www.soundjay.com/misc/sounds/pop-04.mp3" },
+        { id: 201, name: "BEAR Оперативник", game: "Escape from Tarkov", price: 4990, img: "https://fakeimg.pl/300x200/8b0000/ffffff?text=BEAR&font=lato", audioSrc: "https://www.soundjay.com/misc/sounds/pop-04.mp3" },
+        { id: 202, name: "Scav Рейдер", game: "Escape from Tarkov", price: 3490, img: "https://fakeimg.pl/300x200/4a4a4a/ffffff?text=Scav&font=lato", audioSrc: "https://www.soundjay.com/misc/sounds/pop-04.mp3" },
+        { id: 203, name: "Tagilla (Босс)", game: "Escape from Tarkov", price: 7990, img: "https://fakeimg.pl/300x200/6b2e2e/ffffff?text=Tagilla&font=lato", audioSrc: "https://www.soundjay.com/misc/sounds/pop-04.mp3" },
+        { id: 204, name: "Killa (Босс)", game: "Escape from Tarkov", price: 8490, img: "https://fakeimg.pl/300x200/2e3b4e/ffffff?text=Killa&font=lato", audioSrc: "https://www.soundjay.com/misc/sounds/pop-04.mp3" },
+        { id: 205, name: "Культист", game: "Escape from Tarkov", price: 5990, img: "https://fakeimg.pl/300x200/1a1a2e/ffffff?text=Cultist&font=lato", audioSrc: "https://www.soundjay.com/misc/sounds/pop-04.mp3" }
+    ];
+
+    // ----- Загрузка товаров с принудительным УДАЛЕНИЕМ DOOM и добавлением Tarkov -----
+    let catalogProducts = [];
+    function loadCatalogProducts() {
+        const stored = localStorage.getItem('raidProducts');
+        let existing = [];
+        if(stored) {
+            try {
+                existing = JSON.parse(stored);
+                if(!Array.isArray(existing)) existing = [];
+            } catch(e) { existing = []; }
+        }
+        
+        // Жёсткое удаление всех товаров, у которых в поле game встречается "doom" (без учёта регистра)
+        existing = existing.filter(p => !p.game.toLowerCase().includes("doom"));
+        
+        // Убедимся, что товары Escape from Tarkov присутствуют (добавляем недостающие)
+        const existingTarkovIds = existing.filter(p => p.game === "Escape from Tarkov").map(p => p.id);
+        const neededTarkov = DEFAULT_PRODUCTS.filter(p => p.game === "Escape from Tarkov");
+        for (const tarkov of neededTarkov) {
+            if (!existingTarkovIds.includes(tarkov.id)) {
+                existing.push(tarkov);
+            }
+        }
+        
+        // Проверяем наличие товаров Stalcraft
+        const existingStalcraftCount = existing.filter(p => p.game === "Stalcraft").length;
+        const expectedStalcraftCount = DEFAULT_PRODUCTS.filter(p => p.game === "Stalcraft").length;
+        if(existingStalcraftCount < expectedStalcraftCount) {
+            const nonStalcraft = existing.filter(p => p.game !== "Stalcraft");
+            const newStalcraft = DEFAULT_PRODUCTS.filter(p => p.game === "Stalcraft");
+            const merged = [...nonStalcraft];
+            for (const sc of newStalcraft) {
+                if (!merged.some(m => m.id === sc.id)) {
+                    merged.push(sc);
+                }
+            }
+            catalogProducts = merged;
+            localStorage.setItem('raidProducts', JSON.stringify(catalogProducts));
+        } else {
+            catalogProducts = existing;
+            localStorage.setItem('raidProducts', JSON.stringify(catalogProducts));
+        }
+        return catalogProducts;
+    }
+
+    // ----- ОПРЕДЕЛЕНИЕ ПОДГРУПП (добавлен Escape from Tarkov) -----
+    function getSubgroup(product) {
+        if (product.game === "S.T.A.L.K.E.R. 2") {
+            const name = product.name.toLowerCase();
+            if (name === "боров") return "Бандиты";
+            if (name === "волкодав") return "Наёмники";
+            if (name === "лукаш") return "Свобода";
+            if (name === "дегтярев" || name === "шрам" || name === "стрелок" || name === "сталкер") return "Одиночки";
+            if (name === "соп") return "Военные";
+            if (name === "болотный доктор") return "Одиночки";
+            if (name === "учёный о-сознание") return "О-Сознание";
+            if (name.includes("бандит") || name.includes("гопник")) return "Бандиты";
+            if (name.includes("долг") || name.includes("долговец")) return "Долг";
+            if (name.includes("свобод")) return "Свобода";
+            if (name.includes("монолит") || name.includes("монолитовец")) return "Монолит";
+            if (name.includes("наёмник") || name.includes("наемник") || name.includes("разведчик")) return "Наёмники";
+            if (name.includes("эколог") || name.includes("учёный")) return "Учёные";
+            if (name.includes("кровосос") || name.includes("псевдогигант") || name.includes("контроллер")) return "Мутанты";
+            if (name.includes("чистонебовец")) return "Чистое Небо";
+            return "Прочие";
+        }
+        if (product.game === "Stalcraft") {
+            const name = product.name;
+            if (name.includes("Зари")) return "Заря";
+            if (name.includes("Рубежа")) return "Рубеж";
+            if (name.includes("Завета")) return "Завет";
+            if (name.includes("Наёмников") || name.includes("Наемников")) return "Наемники";
+            if (name.includes("Сталкеров")) return "Сталкеры";
+            if (name.includes("Бандитов")) return "Бандиты";
+            return "Другое";
+        }
+        if (product.game === "The Witcher 3") {
+            const name = product.name.toLowerCase();
+            if (name === "эредин") return "Дикая Охота";
+            if (name === "цири") return "Цири";
+            return "Ведьмаки";
+        }
+        if (product.game === "Warhammer 40k") {
+            const name = product.name.toLowerCase();
+            if (name === "титан") return "Титаны";
+            if (name === "имперский гвардеец" || name === "темпестус") return "Имперская Гвардия";
+            if (name === "ультрамар") return "Космодесант";
+            return "Империум";
+        }
+        if (product.game === "DayZ") {
+            return product.name.toLowerCase().includes("зомби") ? "Зомби" : "Выжившие";
+        }
+        if (product.game === "Call of Duty") {
+            return product.name.toLowerCase().includes("гоуст") ? "Призраки" : "Оперативники";
+        }
+        if (product.game === "Metro Exodus") {
+            return product.name.toLowerCase().includes("анна") ? "Снайперы" : "Спартанцы";
+        }
+        // Добавляем Escape from Tarkov
+        if (product.game === "Escape from Tarkov") {
+            const name = product.name.toLowerCase();
+            if (name.includes("usec")) return "USEC";
+            if (name.includes("bear")) return "BEAR";
+            if (name.includes("рейдер")) return "Рейдеры";
+            if (name.includes("tagilla") || name.includes("killa")) return "Боссы";
+            if (name.includes("культист")) return "Культисты";
+            return "Другое";
+        }
+        return null;
+    }
+
+    const subgroupImages = {
+        "Все": "",
+        "Бaндиты": "img/Stalker 2/Shevron Bandit.png",
+        "Долг": "img/Stalker 2/Shevron Dolg.png",
+        "Свобода": "img/Stalker 2/Shevron Svoboda.png",
+        "Монолит": "img/Stalker 2/Shevron Mono.png",
+        "Наёмники": "img/Stalker 2/Shevron Merc.png",
+        "Учёные": "img/Stalker 2/Shevron Scien.png",
+        "Мутанты": "img/Stalker 2/Shevron Mutant.png",
+        "Чистое Небо": "img/Stalker 2/Shevron Csky.png",
+        "Одиночки": "img/Stalker 2/Shevron Odinochki.png",
+        "Военные": "img/Stalker 2/Shevron Mil.png",
+        "О-Сознание": "img/Stalker 2/Shevron Osoz.png",
+        "Альфа": "img/Stalker 2/Shevron Alfa.png",
+        "Кампфогор": "img/Stalker 2/Shevron Kampf.png",
+        "Последний День": "img/Stalker 2/Shevron PD.png",
+        "Грех": "img/Stalker 2/Shevron SIN.png",
+        "Военные Сталкеры": "img/Stalker 2/Shevron VS.png",
+        "Прочие": "",
+        // Stalcraft
+        "Заря": "img/Stalcraft/Shevron Zary.png",
+        "Рубеж": "img/Stalcraft/Shevron Rybej.png",
+        "Завет": "img/Stalcraft/Shevron Zavet.png",
+        "Наемники": "img/Stalcraft/Shevron Merc.png",
+        "Сталкеры": "img/Stalcraft/Shevron Stalker.png",
+        "Бандиты": "img/Stalcraft/Shevron Bandit.png",
+        "Оружие": "img/Stalcraft/gun.png",
+        "Артефакты": "img/Stalcraft/artefact.png",
+        "Контейнеры": "img/Stalcraft/conteiner.png",
+        // The Witcher 3
+        "Ведьмаки": "🐺",
+        "Цири": "🗡️",
+        "Дикая Охота": "🌌",
+        // Warhammer 40k
+        "Титаны": "🤖",
+        "Имперская Гвардия": "🎖️",
+        "Космодесант": "🛡️",
+        // DayZ
+        "Вольные": "img/DayZ/Odinochki.png",
+        "Братва": "img/DayZ/Bandit.png",
+        "СОП": "img/DayZ/SOP.png",
+        "Военные сталкеры": "img/DayZ/VS.png",
+        "Учёные ЧАЗ": "img/DayZ/Sci.png",
+        "Чистoе Небо": "img/DayZ/CS.png",
+        "Ренегаты": "img/DayZ/Renegat.png",
+        "Своoбода": "img/DayZ/Svoboda.png",
+        "Дoлг": "img/DayZ/Dolg.png",
+        "Инженеры": "img/DayZ/Tech.png",
+        "Рейдеры": "img/DayZ/Reider.png",
+        "ИИГ": "img/DayZ/IIG.png",
+        "Искатели": "img/DayZ/Iskatel.png",
+        "Инквизиция": "img/DayZ/Merc.png",
+        "Мoнолит": "img/DayZ/Mono.png",
+        "ОБУ": "img/DayZ/OBU.png",
+        "Пoследний День": "img/DayZ/PD.png",
+        "Тени": "img/DayZ/Shadow.png",
+        "Темные": "img/DayZ/Temn.png",
+        "Черный Рынок": "img/DayZ/BM.png",
+        "Грeх": "img/DayZ/Sin.png",
+        // CoD
+        "Призраки": "👻",
+        "Оперативники": "🎖️",
+        // Metro
+        "Спартанцы": "🚇",
+        "Снайперы": "🎯",
+        // Escape from Tarkov
+        "USEC": "img/EFT/Shevron USEC.png",
+        "BEAR": "img/EFT/Shevron BEAR.png",
+        "Рейдеры": "img/EFT/Shevron Scavs.png",
+        "Боссы": "img/EFT/Shevron BOSS.png",
+        "Культисты": "🔮",
+        "Другое": "❓"
+    };
+
+    const stalkerSubgroups = ["Все", "Бaндиты", "Долг", "Свобода", "Монолит", "Наёмники", "Учёные", "Мутанты", "Чистое Небо", "Одиночки", "Военные", "О-Сознание", "Альфа", "Кампфогор", "Последний День", "Грех", "Военные Сталкеры", "Прочие"];
+    const stalcraftSubgroups = ["Все", "Заря", "Рубеж", "Завет", "Наемники", "Сталкеры", "Бандиты", "Оружие", "Артефакты", "Контейнеры"];
+    const dayzSubgroups = ["Все", "Братва", "Дoлг", "Свoбода", "Мoнолит", "Инквизиция", "Учёные ЧАЗ", "СОП", "Чистoе Небо", "Вольные", "Военные сталкеры", "Черный Рынок", "ИИГ", "Искатели", "Пoследний День", "Грeх", "ОБУ", "Рейдеры", "Ренегаты", "Тени", "Инженеры", "Темные", "Прочие"];
+    const tarkovSubgroups = ["Все", "USEC", "BEAR", "Рейдеры", "Боссы", "Культисты", "Другое"];
+    
+    const gameSubgroupsMap = {
+        "S.T.A.L.K.E.R. 2": stalkerSubgroups,
+        "Stalcraft": stalcraftSubgroups,
+        "The Witcher 3": ["Все", "Ведьмаки", "Цири", "Дикая Охота"],
+        "Warhammer 40k": ["Все", "Космодесант", "Имперская Гвардия", "Титаны"],
+        "DayZ": dayzSubgroups,
+        "Call of Duty": ["Все", "Оперативники", "Призраки"],
+        "Metro Exodus": ["Все", "Спартанцы", "Снайперы"],
+        "Escape from Tarkov": tarkovSubgroups
+    };
+
+    // ----- КОРЗИНА И ЗАКАЗЫ (без изменений) -----
+    let cart = [];
+    function saveCart() { localStorage.setItem('raidCart', JSON.stringify(cart)); }
+    function loadCart() { try { cart = JSON.parse(localStorage.getItem('raidCart') || '[]'); } catch(e) { cart = []; } updateCartUI(); }
+    function addToCart(product) { if(cart.some(i => i.id === product.id)) { showToast(`❌ ${product.name} уже в корзине!`); return; } cart.push({ ...product }); saveCart(); updateCartUI(); showToast(`✅ ${product.name} добавлен в корзину!`); }
+    function removeFromCart(id) { cart = cart.filter(i => i.id !== id); saveCart(); updateCartUI(); showToast(`🗑️ Товар удалён`); }
+    function updateCartUI() { document.getElementById('cartCountBadge').innerText = cart.length; renderCartModal(); }
+    function getCartTotal() { return cart.reduce((s,i) => s + i.price, 0); }
+    function renderCartModal() {
+        const container = document.getElementById('cartItemsList');
+        const totalSpan = document.getElementById('cartTotal');
+        if(cart.length === 0) { container.innerHTML = '<div class="empty-cart">🛒 Корзина пуста.</div>'; totalSpan.innerText = '0'; return; }
+        container.innerHTML = '';
+        cart.forEach(item => {
+            const div = document.createElement('div'); div.className = 'cart-item';
+            div.innerHTML = `<img class="cart-item-img" src="${item.img}" onerror="this.src='https://placehold.co/60x60/2e2a44/a855f7?text=RAID'"><div class="cart-item-info"><div class="cart-item-title">${item.name}</div><div class="cart-item-game">${item.game}</div><div class="cart-item-price">${item.price.toLocaleString()} ₽</div></div><button class="cart-item-remove" data-id="${item.id}"><i class="fas fa-trash-alt"></i></button>`;
+            div.querySelector('.cart-item-remove').addEventListener('click', (e) => { e.stopPropagation(); removeFromCart(item.id); });
+            container.appendChild(div);
+        });
+        totalSpan.innerText = getCartTotal().toLocaleString();
+    }
+
+    function sendOrderToEmail(orderData) {
+        const formEndpoint = 'https://formsubmit.co/ajax/raidfigures@gmail.com';
+        const itemsList = orderData.items.map(i => `${i.name} (${i.game}) — ${i.price} ₽`).join('\n');
+        const message = `Имя: ${orderData.name}\nEmail: ${orderData.email}\nТелефон: ${orderData.phone}\nАдрес: ${orderData.address}\nКомментарий: ${orderData.comment || '—'}\n\nСостав заказа:\n${itemsList}\n\nОбщая сумма: ${orderData.total} ₽`;
+        const currentUser = JSON.parse(localStorage.getItem('raidUser'));
+        if(currentUser) {
+            const orders = JSON.parse(localStorage.getItem('raidOrders') || '[]');
+            const newOrder = { id: Date.now(), userLogin: currentUser.login, date: new Date().toISOString(), items: orderData.items, total: orderData.total };
+            orders.push(newOrder);
+            localStorage.setItem('raidOrders', JSON.stringify(orders));
+        }
+        return fetch(formEndpoint, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: orderData.name, email: orderData.email, message, _subject: `Новый заказ RAID | ${orderData.name}`, _captcha: 'false' }) })
+            .then(res => res.ok ? Promise.resolve() : Promise.reject()).catch(() => { console.warn('Имитация отправки', orderData); return Promise.resolve(); });
+    }
+
+    function openOrderForm() {
+        if(cart.length === 0) { showToast("Корзина пуста!"); return; }
+        const modal = document.getElementById('orderFormModal');
+        const summary = document.getElementById('orderSummaryPreview');
+        const itemsHtml = cart.map(i => `<div>• ${i.name} (${i.game}) — ${i.price.toLocaleString()} ₽</div>`).join('');
+        summary.innerHTML = `<strong>Ваш заказ:</strong><br>${itemsHtml}<br><strong>Итого: ${getCartTotal().toLocaleString()} ₽</strong>`;
+        modal.classList.add('open');
+    }
+    function closeOrderForm() { document.getElementById('orderFormModal').classList.remove('open'); document.getElementById('orderForm').reset(); }
+
+    document.getElementById('orderForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const fd = new FormData(e.target);
+        const name = fd.get('name'), email = fd.get('email'), phone = fd.get('phone'), address = fd.get('address'), comment = fd.get('comment');
+        if(!name || !email || !phone || !address) { showToast("Заполните все поля!"); return; }
+        const orderData = { name, email, phone, address, comment, items: cart.map(i => ({ name: i.name, game: i.game, price: i.price })), total: getCartTotal() };
+        showToast("⏳ Отправка...");
+        await sendOrderToEmail(orderData);
+        showToast("✅ Заказ отправлен! Свяжемся с вами.");
+        cart = []; saveCart(); updateCartUI(); closeOrderForm(); document.getElementById('cartOverlay').classList.remove('open');
+    });
+    document.getElementById('closeFormBtn').addEventListener('click', closeOrderForm);
+    document.getElementById('orderFormModal').addEventListener('click', (e) => { if(e.target === document.getElementById('orderFormModal')) closeOrderForm(); });
+
+    // ----- ФИЛЬТРЫ И РЕНДЕР -----
+    let currentFilter = "all";
+    let currentSearch = "";
+    let currentSubgroup = "Все";
+
+    function getCategories() { return ["Все", ...new Set(catalogProducts.map(p => p.game))]; }
+    function renderFilterButtons() {
+        const container = document.getElementById('filterButtons');
+        const cats = getCategories();
+        container.innerHTML = '';
+        cats.forEach(cat => {
+            const btn = document.createElement('button');
+            btn.className = 'filter-btn' + (cat === "Все" && currentFilter === "all" ? " active" : "");
+            btn.textContent = cat;
+            btn.dataset.filter = cat === "Все" ? "all" : cat;
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                currentFilter = btn.dataset.filter;
+                currentSubgroup = "Все";
+                renderSubgroupButtons();
+                renderProducts();
+            });
+            container.appendChild(btn);
+        });
+        if(currentFilter !== "all") {
+            const targetBtn = Array.from(document.querySelectorAll('.filter-btn')).find(btn => btn.dataset.filter === currentFilter);
+            if(targetBtn) targetBtn.classList.add('active');
+        }
+    }
+
+    function renderSubgroupButtons() {
+        const container = document.getElementById('subgroupContainer');
+        if (!container) return;
+        let subgroupsList = null;
+        if (currentFilter !== "all" && gameSubgroupsMap[currentFilter]) {
+            subgroupsList = gameSubgroupsMap[currentFilter];
+        }
+        if (subgroupsList && subgroupsList.length > 0) {
+            container.style.display = 'flex';
+            container.innerHTML = '';
+            subgroupsList.forEach(sub => {
+                const btn = document.createElement('button');
+                btn.className = 'subgroup-btn' + (currentSubgroup === sub ? ' active' : '');
+                const imgSrc = subgroupImages[sub];
+                if (imgSrc && imgSrc.trim() !== "" && (imgSrc.startsWith('img/') || imgSrc.startsWith('http'))) {
+                    const img = document.createElement('img');
+                    img.src = imgSrc;
+                    img.alt = sub;
+                    img.onerror = () => img.style.display = 'none';
+                    btn.appendChild(img);
+                } else if (imgSrc && imgSrc.trim() !== "") {
+                    const iconSpan = document.createElement('span');
+                    iconSpan.textContent = imgSrc;
+                    iconSpan.style.fontSize = "18px";
+                    btn.appendChild(iconSpan);
+                }
+                const span = document.createElement('span');
+                span.textContent = sub;
+                btn.appendChild(span);
+                btn.addEventListener('click', () => {
+                    document.querySelectorAll('.subgroup-btn').forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+                    currentSubgroup = sub;
+                    renderProducts();
+                });
+                container.appendChild(btn);
+            });
+        } else {
+            container.style.display = 'none';
+        }
+    }
+
+    function renderProducts() {
+        const container = document.getElementById('productsContainer');
+        const noResults = document.getElementById('noResults');
+        let filtered = [...catalogProducts];
+        if(currentFilter !== "all") filtered = filtered.filter(p => p.game === currentFilter);
+        if(currentSearch.trim()) { const s = currentSearch.toLowerCase(); filtered = filtered.filter(p => p.name.toLowerCase().includes(s) || p.game.toLowerCase().includes(s)); }
+        if ((currentFilter !== "all") && currentSubgroup !== "Все") {
+            filtered = filtered.filter(p => getSubgroup(p) === currentSubgroup);
+        }
+        if(filtered.length === 0) { container.innerHTML = ''; noResults.style.display = 'block'; return; }
+        noResults.style.display = 'none';
+        container.innerHTML = '';
+        filtered.forEach(prod => {
+            const card = document.createElement('div'); card.className = 'product-card';
+            const img = document.createElement('img'); img.className = 'product-image'; img.src = prod.img; img.alt = prod.name;
+            img.onerror = () => img.src = 'https://placehold.co/300x260/2e2a44/a855f7?text=RAID';
+            card.appendChild(img);
+            const title = document.createElement('div'); title.className = 'product-title'; title.textContent = prod.name; card.appendChild(title);
+            const gameSpan = document.createElement('div'); gameSpan.className = 'product-game'; gameSpan.innerHTML = `<i class="fas fa-gamepad"></i> ${prod.game}`; card.appendChild(gameSpan);
+            const priceDiv = document.createElement('div'); priceDiv.className = 'product-price'; priceDiv.textContent = `${prod.price.toLocaleString()} ₽`; card.appendChild(priceDiv);
+            const audioContainer = document.createElement('div'); audioContainer.className = 'audio-player';
+            const playBtn = document.createElement('button'); playBtn.className = 'play-btn'; playBtn.innerHTML = '<i class="fas fa-play"></i>';
+            let audioObj = new Audio(prod.audioSrc);
+            let isPlaying = false;
+            playBtn.onclick = (e) => {
+                e.stopPropagation();
+                if(isPlaying) { audioObj.pause(); playBtn.innerHTML = '<i class="fas fa-play"></i>'; isPlaying = false; }
+                else { audioObj.play().catch(()=>showToast("🎵 Ошибка")); playBtn.innerHTML = '<i class="fas fa-pause"></i>'; isPlaying = true; audioObj.onended = () => { playBtn.innerHTML = '<i class="fas fa-play"></i>'; isPlaying = false; }; }
+            };
+            audioContainer.appendChild(playBtn);
+            const trackSpan = document.createElement('span'); trackSpan.className = 'track-name'; trackSpan.textContent = `🎵 ${prod.name}`;
+            audioContainer.appendChild(trackSpan);
+            card.appendChild(audioContainer);
+            const cartBtn = document.createElement('button'); cartBtn.className = 'cart-btn-card'; cartBtn.innerHTML = '<i class="fas fa-cart-plus"></i> В корзину';
+            cartBtn.onclick = (e) => { e.stopPropagation(); addToCart(prod); };
+            card.appendChild(cartBtn);
+            container.appendChild(card);
+        });
+    }
+
+    function showToast(msg) {
+        const existing = document.querySelector('.toast-notify');
+        if(existing) existing.remove();
+        const toast = document.createElement('div'); toast.className = 'toast-notify'; toast.innerHTML = `<i class="fas fa-info-circle"></i> ${msg}`;
+        document.body.appendChild(toast);
+        setTimeout(() => toast.remove(), 2500);
+    }
+
+    function getUserTotalSpent(login) {
+        const orders = JSON.parse(localStorage.getItem('raidOrders') || '[]');
+        const userOrders = orders.filter(o => o.userLogin === login);
+        return userOrders.reduce((sum, o) => sum + o.total, 0);
+    }
+
+    async function sendGuildEmail(userEmail, userName) {
+        const serviceId = 'service_zd2tzza';
+        const templateId = 'template_fp5tmhc';
+        const templateParams = {
+            to_email: userEmail,
+            user_name: userName,
+            discord_link: 'https://discord.gg/F7hckMYap',
+            telegram_link: 'https://t.me/raid_figures'
+        };
+        try {
+            const response = await emailjs.send(serviceId, templateId, templateParams);
+            return response.status === 200;
+        } catch(e) {
+            console.error('EmailJS error:', e);
+            return false;
+        }
+    }
+
+    document.getElementById('subBtnCatalog').onclick = async () => {
+        const currentUserStr = localStorage.getItem('raidUser');
+        if(!currentUserStr) {
+            showToast("🔒 Сначала войдите или зарегистрируйтесь");
+            window.location.href = 'index.html';
+            return;
+        }
+        const currentUser = JSON.parse(currentUserStr);
+        const emailInput = document.getElementById('subEmailCatalog');
+        const email = emailInput.value.trim();
+        if(!email || !email.includes('@')) {
+            showToast("⚠️ Введите корректный email");
+            return;
+        }
+        const totalSpent = getUserTotalSpent(currentUser.login);
+        if(totalSpent < 20000) {
+            showToast(`❌ Для вступления в гильдию необходимо совершить покупок на сумму от 20 000 ₽. Ваша сумма: ${totalSpent.toLocaleString()} ₽`);
+            return;
+        }
+        showToast("⏳ Отправка приглашения...");
+        const ok = await sendGuildEmail(email, currentUser.login);
+        if(ok) {
+            showToast("✅ Письмо с ссылками отправлено! Добро пожаловать в гильдию!");
+            emailInput.value = '';
+        } else {
+            showToast("❌ Ошибка отправки. Попробуйте позже.");
+        }
+    };
+
+    function initCatalog() {
+        loadCatalogProducts();
+        loadCart();
+        renderFilterButtons();
+        renderSubgroupButtons();
+        renderProducts();
+        const urlParams = new URLSearchParams(window.location.search);
+        const filterParam = urlParams.get('filter');
+        if(filterParam) currentFilter = filterParam;
+        document.getElementById('searchSubmit').onclick = () => { currentSearch = document.getElementById('searchInput').value; renderProducts(); };
+        document.getElementById('searchInput').addEventListener('keypress', (e) => { if(e.key === 'Enter') { currentSearch = e.target.value; renderProducts(); } });
+        document.getElementById('cartIconBtn').onclick = () => document.getElementById('cartOverlay').classList.add('open');
+        document.getElementById('closeCartBtn').onclick = () => document.getElementById('cartOverlay').classList.remove('open');
+        document.getElementById('cartOverlay').addEventListener('click', (e) => { if(e.target === document.getElementById('cartOverlay')) document.getElementById('cartOverlay').classList.remove('open'); });
+        document.getElementById('checkoutBtn').onclick = () => { if(cart.length===0) showToast("Корзина пуста"); else { document.getElementById('cartOverlay').classList.remove('open'); openOrderForm(); } };
+        document.getElementById('profileIcon').onclick = () => window.location.href = 'profile.html';
+        document.getElementById('logoutCatalogBtn').onclick = () => { localStorage.removeItem('raidUser'); window.location.href = 'index.html'; };
+    }
+    initCatalog();
+</script>
+</body>
+</html>

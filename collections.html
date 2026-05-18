@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>RAID | Коллекции</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            background-color: #0a0a12;
+            font-family: 'Inter', sans-serif;
+            color: #f0f0f0;
+            line-height: 1.5;
+        }
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: #10101a; }
+        ::-webkit-scrollbar-thumb { background: #6d28d9; border-radius: 8px; }
+        .container { max-width: 1280px; margin: 0 auto; padding: 0 24px; }
+
+        /* Header */
+        .header {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            background: rgba(10, 10, 18, 0.85);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid rgba(109, 40, 217, 0.3);
+            padding: 16px 0;
+        }
+        .header-content {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 16px;
+        }
+        .logo {
+            font-size: 28px;
+            font-weight: 800;
+            background: linear-gradient(135deg, #a855f7, #ec4899, #06b6d4);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            text-transform: uppercase;
+        }
+        .logo span { font-weight: 300; background: none; color: #fff; font-size: 22px; }
+        .nav {
+            display: flex;
+            gap: 32px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+        .nav a, .nav button {
+            text-decoration: none;
+            color: #e2e2e6;
+            font-weight: 500;
+            background: none;
+            border: none;
+            font-size: 15px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .nav a:hover, .nav button:hover { color: #c084fc; }
+        .header-icons { display: flex; gap: 20px; align-items: center; }
+        .icon-btn {
+            background: none;
+            border: none;
+            color: #e2e2e6;
+            font-size: 22px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .icon-btn:hover { color: #c084fc; transform: scale(1.05); }
+
+        /* Hero */
+        .collections-hero {
+            padding: 60px 0 30px;
+            text-align: center;
+        }
+        .collections-hero h1 {
+            font-size: 48px;
+            font-weight: 800;
+            background: linear-gradient(135deg, #fff, #c084fc);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            margin-bottom: 16px;
+        }
+        .collections-hero h1 i {
+            background: none;
+            -webkit-background-clip: unset;
+            color: #facc15;
+            margin-right: 12px;
+        }
+        .collections-hero p {
+            color: #b9b9cf;
+            font-size: 18px;
+            max-width: 700px;
+            margin: 0 auto;
+        }
+
+        /* Сетка коллекций */
+        .collections-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 32px;
+            margin: 50px 0 70px;
+        }
+        .collection-card {
+            background: rgba(20,20,32,0.6);
+            backdrop-filter: blur(4px);
+            border-radius: 32px;
+            overflow: hidden;
+            border: 1px solid rgba(109,40,217,0.3);
+            transition: 0.3s;
+        }
+        .collection-card:hover {
+            transform: translateY(-8px);
+            border-color: #a855f7;
+            box-shadow: 0 18px 35px -12px rgba(168,85,247,0.4);
+        }
+        .collection-image {
+            width: 100%;
+            height: 220px;
+            object-fit: cover;
+        }
+        .collection-info {
+            padding: 24px;
+        }
+        .collection-title {
+            font-size: 24px;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+        .collection-desc {
+            color: #b9b9cf;
+            font-size: 14px;
+            margin-bottom: 20px;
+        }
+        .collection-stats {
+            display: flex;
+            gap: 20px;
+            font-size: 13px;
+            color: #a78bfa;
+            margin-bottom: 20px;
+        }
+        .collection-btn {
+            background: linear-gradient(95deg, #6d28d9, #c026d3);
+            border: none;
+            padding: 10px 20px;
+            border-radius: 40px;
+            font-weight: 600;
+            color: white;
+            cursor: pointer;
+            transition: 0.2s;
+            width: 100%;
+            text-align: center;
+            display: inline-block;
+            text-decoration: none;
+        }
+        .collection-btn:hover {
+            background: #a855f7;
+            transform: scale(1.02);
+        }
+
+        /* Footer */
+        .footer {
+            padding: 50px 0 30px;
+            border-top: 1px solid #1f1f2e;
+            margin-top: 30px;
+        }
+        .footer-grid {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            gap: 32px;
+        }
+        .footer-col h4 { margin-bottom: 16px; font-size: 18px; }
+        .footer-col p, .footer-col a { color: #9ca3af; text-decoration: none; font-size: 14px; display: block; margin: 8px 0; }
+        .socials i { font-size: 22px; margin-right: 20px; cursor: pointer; }
+        .copyright { text-align: center; padding-top: 40px; color: #5b5b78; font-size: 13px; }
+        .toast-notify {
+            position: fixed; bottom: 30px; right: 30px;
+            background: #1f1b2e; backdrop-filter: blur(16px);
+            padding: 12px 24px; border-radius: 50px; color: #c084fc;
+            border-left: 4px solid #ec4899; z-index: 300;
+            animation: fadeUp 0.3s ease;
+        }
+        @keyframes fadeUp { from { opacity:0; transform:translateY(20px); } to { opacity:1; transform:translateY(0); } }
+        @media (max-width: 800px) {
+            .collections-hero h1 { font-size: 32px; }
+            .collections-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+<script>
+    if(!localStorage.getItem('raidUser')) window.location.href = 'index.html';
+</script>
+
+<header class="header">
+    <div class="container header-content">
+        <div class="logo">RAID<span> | figures</span></div>
+        <div class="nav">
+            <a href="index.html">Главная</a>
+            <a href="catalog.html">Каталог</a>
+            <a href="preorders.html">Предзаказы</a>
+            <a href="promotions.html">Акции</a>
+            <a href="raidclub.html">Raid-клуб</a>
+            <a href="returns.html">Возврат</a>
+            <a href="FAQ.html">FAQ</a>
+            <a href="collections.html" class="active">Коллекции</a>
+            <button id="logoutBtn" style="background:none; border:none; color:#e2e2e6; font-weight:500;">Выйти</button>
+        </div>
+        <div class="header-icons">
+            <button class="icon-btn" id="profileIcon"><i class="fas fa-user-astronaut"></i></button>
+        </div>
+    </div>
+</header>
+
+<main>
+    <div class="container">
+        <div class="collections-hero">
+            <h1><i class="fas fa-cubes"></i> Наши коллекции</h1>
+            <p>Эксклюзивные серии фигурок по самым популярным вселенным</p>
+        </div>
+
+        <div class="collections-grid" id="collectionsGrid"></div>
+    </div>
+</main>
+
+<footer class="footer">
+    <div class="container">
+        <div class="footer-grid">
+            <div class="footer-col"><h4>RAID Figures</h4><p>Магазин коллекционных фигурок</p><div class="socials"><i class="fab fa-discord"></i><i class="fab fa-telegram"></i><i class="fab fa-instagram"></i><i class="fab fa-x-twitter"></i></div></div>
+            <div class="footer-col"><h4>Магазин</h4><a href="catalog.html">Каталог</a><a href="preorders.html">Предзаказы</a><a href="promotions.html">Акции</a><a href="raidclub.html">Raid-клуб</a></div>
+            <div class="footer-col"><h4>Поддержка</h4><a href="return.html">Возврат</a><a href="faq.html">FAQ</a></div>
+            <div class="footer-col"><h4>Контакты</h4><p><i class="fas fa-phone-alt"></i> +7 (800) 555-35-35</p><p><i class="fas fa-envelope"></i> raidfigures@gmail.com</p></div>
+        </div>
+        <div class="copyright">© 2025 RAID Figures — коллекционируй легенды.</div>
+    </div>
+</footer>
+
+<script>
+    let currentUser = null;
+
+    function loadUser() {
+        const userStr = localStorage.getItem('raidUser');
+        if(!userStr) window.location.href = 'index.html';
+        currentUser = JSON.parse(userStr);
+    }
+
+    function showToast(msg) {
+        const existing = document.querySelector('.toast-notify');
+        if(existing) existing.remove();
+        const toast = document.createElement('div');
+        toast.className = 'toast-notify';
+        toast.innerHTML = `<i class="fas fa-info-circle"></i> ${msg}`;
+        document.body.appendChild(toast);
+        setTimeout(() => toast.remove(), 2500);
+    }
+
+    // Данные коллекций (можно расширять)
+    const collections = [
+        {
+            id: "witcher",
+            title: "The Witcher",
+            desc: "Фигурки по мотивам культовой саги о Ведьмаке. Геральт, Цири, Йеннифэр и другие персонажи.",
+            image: "https://fakeimg.pl/400x220/2e2a44/a855f7?text=The+Witcher&font=lucida",
+            itemsCount: 12,
+            filter: "The Witcher 3"
+        },
+        {
+            id: "cyberpunk",
+            title: "Cyberpunk 2077",
+            desc: "Киберпанк, неоновые огни и высокотехнологичные фигурки. V, Джонни Сильверхенд, Арасаки.",
+            image: "https://fakeimg.pl/400x220/1e1a34/ec4899?text=Cyberpunk&font=lucida",
+            itemsCount: 8,
+            filter: "Cyberpunk 2077"
+        },
+        {
+            id: "eldenring",
+            title: "Elden Ring",
+            desc: "Мистические существа и воины из мира Elden Ring. Маления, Радан, Годрик и другие.",
+            image: "https://fakeimg.pl/400x220/19243d/ffb347?text=Elden+Ring&font=lucida",
+            itemsCount: 15,
+            filter: "Elden Ring"
+        },
+        {
+            id: "warhammer",
+            title: "Warhammer 40k",
+            desc: "Галактические сражения, космодесант и тираниды. Фигурки вселенной Warhammer 40,000.",
+            image: "https://fakeimg.pl/400x220/2d1f2a/d946ef?text=Warhammer+40k&font=lucida",
+            itemsCount: 10,
+            filter: "Warhammer 40k"
+        },
+        {
+            id: "stalker2",
+            title: "S.T.A.L.K.E.R. 2",
+            desc: "Зона отчуждения, аномалии и сталкеры. Бандиты, долговцы, монолит и мутанты.",
+            image: "https://fakeimg.pl/400x220/2d2d2d/ff4444?text=STALKER+2&font=lucida",
+            itemsCount: 32,
+            filter: "S.T.A.L.K.E.R. 2"
+        },
+        {
+            id: "doom",
+            title: "Doom Eternal",
+            desc: "Бескомпромиссный Doom Slayer и армия демонов. Фигурки из самой динамичной игры.",
+            image: "https://fakeimg.pl/400x220/7c2d12/ffffff?text=DOOM+Eternal&font=lucida",
+            itemsCount: 6,
+            filter: "Doom Eternal"
+        },
+        {
+            id: "metr",
+            title: "Metro Exodus",
+            desc: "Постапокалиптическая Москва и выживание в метро. Артём, Анна и другие.",
+            image: "https://fakeimg.pl/400x220/2c3e50/ffffff?text=Metro+Exodus&font=lucida",
+            itemsCount: 4,
+            filter: "Metro Exodus"
+        },
+        {
+            id: "stalcraft",
+            title: "Stalcraft",
+            desc: "Уникальный мир Stalcraft: фантомы, ветераны и опасные аномалии.",
+            image: "https://fakeimg.pl/400x220/2c5f2d/ffffff?text=Stalcraft&font=lucida",
+            itemsCount: 5,
+            filter: "Stalcraft"
+        }
+    ];
+
+    function renderCollections() {
+        const container = document.getElementById('collectionsGrid');
+        if(!container) return;
+        container.innerHTML = '';
+        collections.forEach(col => {
+            const card = document.createElement('div');
+            card.className = 'collection-card';
+            card.innerHTML = `
+                <img class="collection-image" src="${col.image}" alt="${col.title}" onerror="this.src='https://placehold.co/400x220/2e2a44/a855f7?text=${encodeURIComponent(col.title)}'">
+                <div class="collection-info">
+                    <div class="collection-title">${escapeHtml(col.title)}</div>
+                    <div class="collection-desc">${escapeHtml(col.desc)}</div>
+                    <div class="collection-stats">
+                        <span><i class="fas fa-box"></i> ${col.itemsCount} фигурок</span>
+                    </div>
+                    <button class="collection-btn" data-filter="${col.filter}">Смотреть коллекцию <i class="fas fa-arrow-right"></i></button>
+                </div>
+            `;
+            const btn = card.querySelector('.collection-btn');
+            btn.addEventListener('click', () => {
+                // Переход в каталог с фильтром по игре
+                window.location.href = `catalog.html?filter=${encodeURIComponent(col.filter)}`;
+            });
+            container.appendChild(card);
+        });
+    }
+
+    function escapeHtml(str) {
+        if(!str) return '';
+        return str.replace(/[&<>]/g, function(m) {
+            if(m === '&') return '&amp;';
+            if(m === '<') return '&lt;';
+            if(m === '>') return '&gt;';
+            return m;
+        });
+    }
+
+    // Навигация
+    document.getElementById('profileIcon')?.addEventListener('click', () => window.location.href = 'profile.html');
+    document.getElementById('logoutBtn')?.addEventListener('click', () => {
+        localStorage.removeItem('raidUser');
+        window.location.href = 'index.html';
+    });
+
+    loadUser();
+    renderCollections();
+</script>
+</body>
+</html>

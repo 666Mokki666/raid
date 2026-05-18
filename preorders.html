@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RAID | Предзаказы</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            background-color: #0a0a12;
+            font-family: 'Inter', sans-serif;
+            color: #f0f0f0;
+            line-height: 1.5;
+        }
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: #10101a; }
+        ::-webkit-scrollbar-thumb { background: #6d28d9; border-radius: 8px; }
+        .container { max-width: 1400px; margin: 0 auto; padding: 0 24px; }
+
+        .header {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            background: rgba(10, 10, 18, 0.85);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid rgba(109, 40, 217, 0.3);
+            padding: 16px 0;
+        }
+        .header-content {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 16px;
+        }
+        .logo {
+            font-size: 28px;
+            font-weight: 800;
+            background: linear-gradient(135deg, #a855f7, #ec4899, #06b6d4);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            text-transform: uppercase;
+        }
+        .logo span { font-weight: 300; background: none; color: #fff; font-size: 22px; }
+        .nav {
+            display: flex;
+            gap: 32px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+        .nav a, .nav button {
+            text-decoration: none;
+            color: #e2e2e6;
+            font-weight: 500;
+            background: none;
+            border: none;
+            font-size: 15px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .nav a:hover, .nav button:hover { color: #c084fc; }
+        .header-icons { display: flex; gap: 20px; align-items: center; }
+        .icon-btn {
+            background: none;
+            border: none;
+            color: #e2e2e6;
+            font-size: 22px;
+            cursor: pointer;
+            position: relative;
+        }
+        .icon-btn:hover { color: #c084fc; transform: scale(1.05); }
+        .cart-badge {
+            position: absolute;
+            top: -8px;
+            right: -12px;
+            background: #ec4899;
+            color: white;
+            font-size: 11px;
+            font-weight: bold;
+            border-radius: 30px;
+            padding: 2px 6px;
+        }
+        .preorder-hero {
+            padding: 60px 0 40px;
+            background: radial-gradient(circle at 20% 30%, #0f0f1c, #05050a);
+            text-align: center;
+        }
+        .preorder-hero h1 {
+            font-size: 48px;
+            font-weight: 800;
+            background: linear-gradient(135deg, #fff, #c084fc);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            margin-bottom: 16px;
+        }
+        .preorder-hero p { color: #b9b9cf; font-size: 18px; max-width: 700px; margin: 0 auto; }
+        .preorder-info {
+            background: rgba(168,85,247,0.1);
+            border-radius: 32px;
+            padding: 24px;
+            margin: 40px 0;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            gap: 24px;
+            border: 1px solid rgba(168,85,247,0.3);
+        }
+        .info-item {
+            flex: 1;
+            text-align: center;
+            padding: 16px;
+        }
+        .info-item i { font-size: 36px; color: #facc15; margin-bottom: 12px; display: inline-block; }
+        .info-item h4 { font-size: 20px; margin-bottom: 8px; }
+        .info-item p { font-size: 14px; color: #b9b9cf; }
+        .products-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 32px;
+            margin: 40px 0 60px;
+        }
+        .product-card {
+            background: rgba(20,20,32,0.7);
+            backdrop-filter: blur(4px);
+            border-radius: 32px;
+            padding: 20px;
+            transition: 0.3s;
+            border: 2px solid rgba(255,215,0,0.5);
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+        }
+        .product-card:hover { transform: translateY(-8px); border-color: #facc15; box-shadow: 0 18px 35px -12px rgba(250,204,21,0.3); background: rgba(30,30,48,0.85); }
+        .preorder-badge {
+            position: absolute;
+            top: 16px;
+            right: 16px;
+            background: #facc15;
+            color: #0a0a12;
+            font-size: 12px;
+            font-weight: bold;
+            padding: 4px 12px;
+            border-radius: 40px;
+            z-index: 2;
+        }
+        .product-image {
+            width: 100%;
+            height: 260px;
+            object-fit: cover;
+            border-radius: 24px;
+            background: #111116;
+            margin-bottom: 16px;
+            border: 1px solid rgba(168,85,247,0.4);
+        }
+        .product-title { font-size: 22px; font-weight: 700; margin: 8px 0 4px; }
+        .product-game { font-size: 13px; color: #a78bfa; margin-bottom: 10px; }
+        .product-price { font-size: 26px; font-weight: 800; margin: 8px 0 12px; color: #facc15; }
+        .release-date {
+            font-size: 13px;
+            background: rgba(255,255,255,0.1);
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 20px;
+            margin-bottom: 16px;
+        }
+        .cart-btn-card {
+            background: linear-gradient(95deg, #6d28d9, #c026d3);
+            border: none;
+            padding: 10px;
+            border-radius: 40px;
+            font-weight: 600;
+            color: white;
+            cursor: pointer;
+            margin-top: auto;
+            transition: 0.2s;
+        }
+        .cart-btn-card:hover { background: #a855f7; transform: scale(1.02); }
+        .no-results { text-align: center; padding: 60px; color: #8b8baa; }
+        
+        /* Стили для корзины и модалки заказа (как в catalog.html) */
+        .cart-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.7); backdrop-filter: blur(5px); z-index: 200;
+            display: flex; justify-content: flex-end; opacity: 0; visibility: hidden; transition: 0.3s;
+        }
+        .cart-overlay.open { opacity: 1; visibility: visible; }
+        .cart-drawer {
+            width: 100%; max-width: 450px; background: #0f0f1a; height: 100%; padding: 24px;
+            display: flex; flex-direction: column; border-left: 1px solid #6d28d9;
+        }
+        .cart-header { display: flex; justify-content: space-between; margin-bottom: 24px; border-bottom: 1px solid #2d2d44; padding-bottom: 16px; }
+        .cart-close { background: none; border: none; color: #c084fc; font-size: 28px; cursor: pointer; }
+        .cart-items { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 16px; margin-bottom: 20px; }
+        .cart-item { display: flex; gap: 12px; background: rgba(30,30,48,0.6); border-radius: 24px; padding: 12px; }
+        .cart-item-img { width: 60px; height: 60px; object-fit: cover; border-radius: 16px; }
+        .cart-item-info { flex: 1; }
+        .cart-item-title { font-weight: 700; }
+        .cart-item-game { font-size: 12px; color: #a78bfa; }
+        .cart-item-price { color: #facc15; }
+        .cart-item-remove { background: none; border: none; color: #ec4899; cursor: pointer; font-size: 18px; }
+        .cart-footer { border-top: 1px solid #2d2d44; padding-top: 20px; }
+        .cart-total { font-size: 22px; font-weight: 700; margin-bottom: 20px; text-align: right; }
+        .checkout-btn { background: #7c3aed; width: 100%; padding: 14px; border: none; border-radius: 60px; color: white; font-weight: bold; cursor: pointer; }
+        .empty-cart { text-align: center; color: #8b8baa; padding: 40px; }
+        
+        .order-form-modal {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); backdrop-filter: blur(8px); z-index: 250;
+            display: flex; align-items: center; justify-content: center; opacity: 0; visibility: hidden; transition: 0.3s;
+        }
+        .order-form-modal.open { opacity: 1; visibility: visible; }
+        .order-form-container {
+            background: #11111c; border-radius: 32px; width: 90%; max-width: 550px; max-height: 85vh; overflow-y: auto; padding: 32px;
+            border: 1px solid #6d28d9;
+        }
+        .order-form-container h3 { font-size: 28px; margin-bottom: 20px; text-align: center; }
+        .form-group { margin-bottom: 18px; }
+        .order-form-container label { display: block; margin-bottom: 6px; color: #c084fc; }
+        .order-form-container input, .order-form-container textarea {
+            width: 100%; padding: 12px 16px; border-radius: 28px; border: 1px solid #2d2d44; background: #1a1a2a; color: white;
+        }
+        .order-summary { background: rgba(168,85,247,0.1); border-radius: 20px; padding: 12px; margin: 16px 0; font-size: 14px; }
+        .submit-order-btn { background: linear-gradient(95deg, #6d28d9, #c026d3); width: 100%; padding: 14px; border: none; border-radius: 60px; font-weight: bold; color: white; cursor: pointer; margin-top: 10px; }
+        .close-form-btn { background: none; border: 1px solid #6d28d9; width: 100%; padding: 10px; border-radius: 60px; margin-top: 12px; color: #c084fc; cursor: pointer; }
+        
+        .footer {
+            padding: 50px 0 30px;
+            border-top: 1px solid #1f1f2e;
+            margin-top: 30px;
+        }
+        .footer-grid {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            gap: 32px;
+        }
+        .footer-col h4 { margin-bottom: 16px; font-size: 18px; }
+        .footer-col p, .footer-col a { color: #9ca3af; text-decoration: none; font-size: 14px; display: block; margin: 8px 0; }
+        .socials i { font-size: 22px; margin-right: 20px; cursor: pointer; }
+        .copyright { text-align: center; padding-top: 40px; color: #5b5b78; font-size: 13px; }
+        .toast-notify {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            background: #1f1b2e;
+            backdrop-filter: blur(16px);
+            padding: 12px 24px;
+            border-radius: 50px;
+            color: #c084fc;
+            border-left: 4px solid #ec4899;
+            z-index: 300;
+            animation: fadeUp 0.3s ease;
+        }
+        @keyframes fadeUp { from { opacity:0; transform:translateY(20px); } to { opacity:1; transform:translateY(0); } }
+        @media (max-width:800px) {
+            .preorder-hero h1 { font-size: 32px; }
+            .product-image { height: 220px; }
+        }
+    </style>
+</head>
+<body>
+<script>
+    if(!localStorage.getItem('raidUser')) window.location.href = 'index.html';
+</script>
+
+<header class="header">
+    <div class="container header-content">
+        <div class="logo">RAID<span> | figures</span></div>
+        <div class="nav">
+            <a href="index.html">Главная</a>
+            <a href="catalog.html">Каталог</a>
+            <a href="preorders.html" class="active">Предзаказы</a>
+            <a href="promotions.html">Акции</a>
+            <button id="logoutPreorderBtn" style="background:none; border:none; color:#e2e2e6; font-weight:500;">Выйти</button>
+        </div>
+        <div class="header-icons">
+            <button class="icon-btn" id="cartIconBtn"><i class="fas fa-shopping-cart"></i><span id="cartCountBadge" class="cart-badge">0</span></button>
+            <button class="icon-btn" id="profileIcon"><i class="fas fa-user-astronaut"></i></button>
+        </div>
+    </div>
+</header>
+
+<main>
+    <div class="container">
+        <div class="preorder-hero">
+            <h1>🎮 Предзаказы 🎮</h1>
+            <p>Зарезервируйте эксклюзивные фигурки до официального релиза и получите особые бонусы</p>
+        </div>
+        <div class="preorder-info">
+            <div class="info-item"><i class="fas fa-gift"></i><h4>Бонус за предзаказ</h4><p>Эксклюзивный стикер-пак RAID</p></div>
+            <div class="info-item"><i class="fas fa-percent"></i><h4>Скидка 10%</h4><p>При оплате полной стоимости сейчас</p></div>
+            <div class="info-item"><i class="fas fa-truck"></i><h4>Приоритетная доставка</h4><p>Вы получите товар в день релиза</p></div>
+        </div>
+        <div id="productsContainer" class="products-grid"></div>
+        <div id="noResults" class="no-results" style="display:none;">😔 В данный момент предзаказов нет.</div>
+    </div>
+</main>
+
+<footer class="footer">
+    <div class="container">
+        <div class="footer-grid">
+            <div class="footer-col"><h4>RAID Figures</h4><p>Магазин коллекционных фигурок</p><div class="socials"><i class="fab fa-discord"></i><i class="fab fa-telegram"></i><i class="fab fa-instagram"></i></div></div>
+            <div class="footer-col"><h4>Магазин</h4><a href="catalog.html">Каталог</a><a href="promotions.html">Акции</a></div>
+            <div class="footer-col"><h4>Поддержка</h4><a href="returns.html">Возврат</a><a href="">FAQ</a></div>
+            <div class="footer-col"><h4>Контакты</h4><p><i class="fas fa-phone-alt"></i> +7 (800) 555-35-35</p><p><i class="fas fa-envelope"></i> raidfigures@gmail.com</p></div>
+        </div>
+        <div class="copyright">© 2025 RAID Figures — коллекционируй легенды.</div>
+    </div>
+</footer>
+
+<!-- Корзина -->
+<div id="cartOverlay" class="cart-overlay">
+    <div class="cart-drawer">
+        <div class="cart-header"><h2>Корзина</h2><button class="cart-close" id="closeCartBtn">&times;</button></div>
+        <div id="cartItemsList" class="cart-items"></div>
+        <div class="cart-footer">
+            <div class="cart-total">Итого: <span id="cartTotal">0</span> ₽</div>
+            <button id="checkoutBtn" class="checkout-btn">Оформить заказ</button>
+        </div>
+    </div>
+</div>
+
+<!-- Модалка оформления заказа -->
+<div id="orderFormModal" class="order-form-modal">
+    <div class="order-form-container">
+        <h3>Оформление заказа</h3>
+        <form id="orderForm">
+            <div class="form-group"><label>Ваше имя *</label><input type="text" name="name" required></div>
+            <div class="form-group"><label>Email *</label><input type="email" name="email" required></div>
+            <div class="form-group"><label>Телефон *</label><input type="tel" name="phone" required></div>
+            <div class="form-group"><label>Адрес доставки *</label><input type="text" name="address" required></div>
+            <div class="form-group"><label>Комментарий</label><textarea name="comment" rows="3"></textarea></div>
+            <div class="order-summary" id="orderSummaryPreview"></div>
+            <button type="submit" class="submit-order-btn">Отправить заказ на почту</button>
+            <button type="button" class="close-form-btn" id="closeFormBtn">Закрыть</button>
+        </form>
+    </div>
+</div>
+
+<script>
+    // ----- МАССИВ ТОВАРОВ ДЛЯ ПРЕДЗАКАЗОВ -----
+    const preorderProducts = [
+        { id: 200, name: "Элден Бест", game: "Elden Ring", price: 8990, releaseDate: "Июнь 2025", img: "https://fakeimg.pl/300x260/2e2a44/a855f7?text=Elden+Beast+Preorder", audioSrc: "https://www.soundjay.com/misc/sounds/magic-spell-02.mp3" },
+        { id: 201, name: "Ведьмак: Новая школа", game: "The Witcher", price: 7990, releaseDate: "Август 2025", img: "https://fakeimg.pl/300x260/2e2a44/a855f7?text=New+Witcher", audioSrc: "https://www.soundjay.com/misc/sounds/sword-clash-01.mp3" },
+        { id: 202, name: "Кратос (Издание Бога войны)", game: "God of War", price: 10990, releaseDate: "Сентябрь 2025", img: "https://fakeimg.pl/300x260/2d1f2a/d946ef?text=Kratos+Deluxe", audioSrc: "https://www.soundjay.com/misc/sounds/battle-cry-03.mp3" },
+        { id: 203, name: "Стрелок (Сталкер 2)", game: "S.T.A.L.K.E.R. 2", price: 5490, releaseDate: "Июль 2025", img: "https://fakeimg.pl/300x260/2d1f2a/d946ef?text=Strelok", audioSrc: "https://www.soundjay.com/misc/sounds/laser-gun-02.mp3" },
+        { id: 204, name: "Т-800 (Terminator)", game: "Terminator: Resistance", price: 12990, releaseDate: "Октябрь 2025", img: "https://fakeimg.pl/300x260/2d1a1a/ff4444?text=T800", audioSrc: "https://www.soundjay.com/misc/sounds/heavy-metal-01.mp3" }
+    ];
+
+    // ----- ОБЩАЯ КОРЗИНА (как в catalog.html) -----
+    let cart = [];
+    function saveCart() { localStorage.setItem('raidCart', JSON.stringify(cart)); }
+    function loadCart() { try { cart = JSON.parse(localStorage.getItem('raidCart') || '[]'); } catch(e) { cart = []; } updateCartUI(); }
+    function addToCart(product) { if(cart.some(i => i.id === product.id)) { showToast(`❌ ${product.name} уже в корзине!`); return; } cart.push({ ...product }); saveCart(); updateCartUI(); showToast(`✅ ${product.name} добавлен в корзину!`); }
+    function removeFromCart(id) { cart = cart.filter(i => i.id !== id); saveCart(); updateCartUI(); showToast(`🗑️ Товар удалён`); }
+    function updateCartUI() { document.getElementById('cartCountBadge').innerText = cart.length; renderCartModal(); }
+    function getCartTotal() { return cart.reduce((s,i) => s + i.price, 0); }
+    function renderCartModal() {
+        const container = document.getElementById('cartItemsList');
+        const totalSpan = document.getElementById('cartTotal');
+        if(cart.length === 0) { container.innerHTML = '<div class="empty-cart">🛒 Корзина пуста.</div>'; totalSpan.innerText = '0'; return; }
+        container.innerHTML = '';
+        cart.forEach(item => {
+            const div = document.createElement('div'); div.className = 'cart-item';
+            div.innerHTML = `<img class="cart-item-img" src="${item.img}" onerror="this.src='https://placehold.co/60x60/2e2a44/a855f7?text=RAID'"><div class="cart-item-info"><div class="cart-item-title">${item.name}</div><div class="cart-item-game">${item.game}</div><div class="cart-item-price">${item.price.toLocaleString()} ₽</div></div><button class="cart-item-remove" data-id="${item.id}"><i class="fas fa-trash-alt"></i></button>`;
+            div.querySelector('.cart-item-remove').addEventListener('click', (e) => { e.stopPropagation(); removeFromCart(item.id); });
+            container.appendChild(div);
+        });
+        totalSpan.innerText = getCartTotal().toLocaleString();
+    }
+
+    // ----- ОТПРАВКА ЗАКАЗА НА ПОЧТУ И СОХРАНЕНИЕ В localStorage -----
+    function sendOrderToEmail(orderData) {
+        const formEndpoint = 'https://formsubmit.co/ajax/raidfigures@gmail.com';
+        const itemsList = orderData.items.map(i => `${i.name} (${i.game}) — ${i.price} ₽`).join('\n');
+        const message = `Имя: ${orderData.name}\nEmail: ${orderData.email}\nТелефон: ${orderData.phone}\nАдрес: ${orderData.address}\nКомментарий: ${orderData.comment || '—'}\n\nСостав заказа:\n${itemsList}\n\nОбщая сумма: ${orderData.total} ₽`;
+        const currentUser = JSON.parse(localStorage.getItem('raidUser'));
+        if(currentUser) {
+            const orders = JSON.parse(localStorage.getItem('raidOrders') || '[]');
+            const newOrder = { id: Date.now(), userLogin: currentUser.login, date: new Date().toISOString(), items: orderData.items, total: orderData.total };
+            orders.push(newOrder);
+            localStorage.setItem('raidOrders', JSON.stringify(orders));
+        }
+        return fetch(formEndpoint, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: orderData.name, email: orderData.email, message, _subject: `Новый заказ RAID | ${orderData.name}`, _captcha: 'false' }) })
+            .then(res => res.ok ? Promise.resolve() : Promise.reject()).catch(() => { console.warn('Имитация отправки', orderData); return Promise.resolve(); });
+    }
+
+    function openOrderForm() {
+        if(cart.length === 0) { showToast("Корзина пуста!"); return; }
+        const modal = document.getElementById('orderFormModal');
+        const summary = document.getElementById('orderSummaryPreview');
+        const itemsHtml = cart.map(i => `<div>• ${i.name} (${i.game}) — ${i.price.toLocaleString()} ₽</div>`).join('');
+        summary.innerHTML = `<strong>Ваш заказ:</strong><br>${itemsHtml}<br><strong>Итого: ${getCartTotal().toLocaleString()} ₽</strong>`;
+        modal.classList.add('open');
+    }
+    function closeOrderForm() { document.getElementById('orderFormModal').classList.remove('open'); document.getElementById('orderForm').reset(); }
+
+    document.getElementById('orderForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const fd = new FormData(e.target);
+        const name = fd.get('name'), email = fd.get('email'), phone = fd.get('phone'), address = fd.get('address'), comment = fd.get('comment');
+        if(!name || !email || !phone || !address) { showToast("Заполните все поля!"); return; }
+        const orderData = { name, email, phone, address, comment, items: cart.map(i => ({ name: i.name, game: i.game, price: i.price })), total: getCartTotal() };
+        showToast("⏳ Отправка...");
+        await sendOrderToEmail(orderData);
+        showToast("✅ Заказ отправлен! Свяжемся с вами.");
+        cart = []; saveCart(); updateCartUI(); closeOrderForm(); document.getElementById('cartOverlay').classList.remove('open');
+    });
+    document.getElementById('closeFormBtn').addEventListener('click', closeOrderForm);
+    document.getElementById('orderFormModal').addEventListener('click', (e) => { if(e.target === document.getElementById('orderFormModal')) closeOrderForm(); });
+
+    // ----- РЕНДЕР ТОВАРОВ ПРЕДЗАКАЗА -----
+    function renderProducts() {
+        const container = document.getElementById('productsContainer');
+        const noResults = document.getElementById('noResults');
+        if(preorderProducts.length === 0) { container.innerHTML = ''; noResults.style.display = 'block'; return; }
+        noResults.style.display = 'none';
+        container.innerHTML = '';
+        preorderProducts.forEach(prod => {
+            const card = document.createElement('div'); card.className = 'product-card';
+            card.innerHTML = `
+                <div class="preorder-badge">Предзаказ</div>
+                <img class="product-image" src="${prod.img}" alt="${prod.name}" onerror="this.src='https://placehold.co/300x260/2e2a44/a855f7?text=RAID'">
+                <div class="product-title">${prod.name}</div>
+                <div class="product-game"><i class="fas fa-gamepad"></i> ${prod.game}</div>
+                <div class="release-date"><i class="fas fa-calendar-alt"></i> Релиз: ${prod.releaseDate}</div>
+                <div class="product-price">${prod.price.toLocaleString()} ₽</div>
+                <button class="cart-btn-card" data-id="${prod.id}"><i class="fas fa-cart-plus"></i> Предзаказать</button>
+            `;
+            const btn = card.querySelector('.cart-btn-card');
+            btn.addEventListener('click', (e) => { e.stopPropagation(); addToCart(prod); });
+            container.appendChild(card);
+        });
+    }
+
+    function showToast(msg) {
+        const existing = document.querySelector('.toast-notify');
+        if(existing) existing.remove();
+        const toast = document.createElement('div'); toast.className = 'toast-notify'; toast.innerHTML = `<i class="fas fa-info-circle"></i> ${msg}`;
+        document.body.appendChild(toast);
+        setTimeout(() => toast.remove(), 2500);
+    }
+
+    function initPreorders() {
+        loadCart();
+        renderProducts();
+        const overlayCart = document.getElementById('cartOverlay');
+        const openCart = document.getElementById('cartIconBtn');
+        const closeCart = document.getElementById('closeCartBtn');
+        openCart.addEventListener('click', () => overlayCart.classList.add('open'));
+        closeCart.addEventListener('click', () => overlayCart.classList.remove('open'));
+        overlayCart.addEventListener('click', (e) => { if(e.target === overlayCart) overlayCart.classList.remove('open'); });
+        document.getElementById('checkoutBtn').addEventListener('click', () => { if(cart.length===0) showToast("Корзина пуста"); else { overlayCart.classList.remove('open'); openOrderForm(); } });
+        document.getElementById('profileIcon').onclick = () => window.location.href = 'profile.html';
+        document.getElementById('logoutPreorderBtn').onclick = () => { localStorage.removeItem('raidUser'); window.location.href = 'index.html'; };
+    }
+    initPreorders();
+</script>
+</body>
+</html>

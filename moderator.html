@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RAID | Панель модератора</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            background-color: #0a0a12;
+            font-family: 'Inter', sans-serif;
+            color: #f0f0f0;
+            line-height: 1.5;
+        }
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: #10101a; }
+        ::-webkit-scrollbar-thumb { background: #6d28d9; border-radius: 8px; }
+        .container { max-width: 1280px; margin: 0 auto; padding: 0 24px; }
+
+        .header {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            background: rgba(10, 10, 18, 0.85);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid rgba(109, 40, 217, 0.3);
+            padding: 16px 0;
+        }
+        .header-content {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 16px;
+        }
+        .logo {
+            font-size: 28px;
+            font-weight: 800;
+            background: linear-gradient(135deg, #a855f7, #ec4899, #06b6d4);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            text-transform: uppercase;
+        }
+        .logo span { font-weight: 300; background: none; color: #fff; font-size: 22px; }
+        .nav {
+            display: flex;
+            gap: 32px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+        .nav a, .nav button {
+            background: none;
+            border: none;
+            color: #e2e2e6;
+            font-weight: 500;
+            font-size: 15px;
+            cursor: pointer;
+            text-decoration: none;
+            transition: 0.2s;
+        }
+        .nav a:hover, .nav button:hover { color: #c084fc; }
+        .moderator-hero {
+            padding: 40px 0 20px;
+            text-align: center;
+        }
+        .moderator-hero h1 {
+            font-size: 48px;
+            font-weight: 800;
+            background: linear-gradient(135deg, #fff, #c084fc);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+        .mod-card {
+            background: rgba(20,20,32,0.6);
+            backdrop-filter: blur(4px);
+            border-radius: 32px;
+            padding: 24px;
+            margin-bottom: 32px;
+            border: 1px solid rgba(109,40,217,0.4);
+        }
+        .mod-card h3 {
+            font-size: 22px;
+            margin-bottom: 20px;
+            color: #c084fc;
+            border-left: 3px solid #a855f7;
+            padding-left: 12px;
+        }
+        .form-group { margin-bottom: 18px; }
+        .form-group label { display: block; margin-bottom: 8px; color: #c084fc; }
+        .form-group input, .form-group select, .form-group textarea {
+            width: 100%;
+            padding: 12px;
+            border-radius: 20px;
+            border: 1px solid #2d2d44;
+            background: #0f0f1a;
+            color: white;
+        }
+        .btn-primary {
+            background: linear-gradient(95deg, #6d28d9, #c026d3);
+            border: none;
+            padding: 12px 24px;
+            border-radius: 60px;
+            font-weight: 600;
+            color: white;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .btn-primary:hover {
+            background: #a855f7;
+            transform: scale(1.02);
+        }
+        .user-select {
+            width: 100%;
+            padding: 10px;
+            border-radius: 28px;
+            background: #0f0f1a;
+            color: white;
+            border: 1px solid #2d2d44;
+            margin-bottom: 20px;
+        }
+        .toast-notify {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            background: #1f1b2e;
+            backdrop-filter: blur(16px);
+            padding: 12px 24px;
+            border-radius: 50px;
+            color: #c084fc;
+            border-left: 4px solid #ec4899;
+            z-index: 300;
+            animation: fadeUp 0.3s ease;
+        }
+        @keyframes fadeUp { from { opacity:0; transform:translateY(20px); } to { opacity:1; transform:translateY(0); } }
+        .footer {
+            padding: 50px 0 30px;
+            border-top: 1px solid #1f1f2e;
+            margin-top: 30px;
+        }
+        .footer-grid {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            gap: 32px;
+        }
+        .footer-col h4 { margin-bottom: 16px; }
+        .footer-col p, .footer-col a { color: #9ca3af; text-decoration: none; font-size: 14px; display: block; margin: 8px 0; }
+        .socials i { font-size: 22px; margin-right: 20px; cursor: pointer; }
+        .copyright { text-align: center; padding-top: 40px; color: #5b5b78; font-size: 13px; }
+    </style>
+</head>
+<body>
+<script>
+    const userStr = localStorage.getItem('raidUser');
+    if(!userStr) window.location.href = 'index.html';
+    const currentUser = JSON.parse(userStr);
+    if(currentUser.login !== 'admin' && currentUser.role !== 'moderator') {
+        window.location.href = 'index.html';
+    }
+</script>
+
+<header class="header">
+    <div class="container header-content">
+        <div class="logo">RAID<span> | moderator</span></div>
+        <div class="nav">
+            <a href="index.html">Главная</a>
+            <a href="raidclub.html">Raid-клуб</a>
+            <button id="logoutBtn">Выйти</button>
+        </div>
+    </div>
+</header>
+
+<main>
+    <div class="container">
+        <div class="moderator-hero">
+            <h1><i class="fas fa-gavel"></i> Панель модератора</h1>
+            <p>Управление пользователями, банами, баллами и темами</p>
+        </div>
+
+        <div class="mod-card">
+            <h3>👥 Выбор пользователя</h3>
+            <select id="userSelect" class="user-select"></select>
+        </div>
+
+        <div class="mod-card">
+            <h3>⛔ Бан пользователя</h3>
+            <div class="form-group"><label>Тип бана</label>
+                <select id="banType">
+                    <option value="permanent">Перманентный бан (навсегда)</option>
+                    <option value="temporary">Временный бан (дни)</option>
+                </select>
+            </div>
+            <div class="form-group" id="banDaysGroup" style="display: none;"><label>Количество дней</label><input type="number" id="banDays" min="1" value="7"></div>
+            <div class="form-group"><label>Причина бана</label><input type="text" id="banReason" placeholder="Нарушение правил форума"></div>
+            <button id="applyBanBtn" class="btn-primary">Применить бан</button>
+            <button id="removeBanBtn" class="btn-primary" style="margin-top: 12px; background: #ec4899;">Снять бан</button>
+        </div>
+
+        <div class="mod-card">
+            <h3>🚫 Запрет на создание тем</h3>
+            <div class="form-group"><label>Тип запрета</label>
+                <select id="topicsBanType">
+                    <option value="temporary">Временный (дни)</option>
+                    <option value="permanent">Перманентный (навсегда)</option>
+                    <option value="remove">Снять запрет</option>
+                </select>
+            </div>
+            <div class="form-group" id="topicsBanDaysGroup" style="display: none;"><label>Количество дней</label><input type="number" id="topicsBanDays" min="1" value="14"></div>
+            <button id="applyTopicsBanBtn" class="btn-primary">Применить запрет</button>
+        </div>
+
+        <div class="mod-card">
+            <h3>⭐ Форумные баллы</h3>
+            <div class="form-group"><label>Действие</label>
+                <select id="pointsAction">
+                    <option value="add">Начислить баллы</option>
+                    <option value="remove">Списать баллы</option>
+                </select>
+            </div>
+            <div class="form-group"><label>Количество баллов</label><input type="number" id="pointsAmount" value="10" step="5"></div>
+            <button id="applyPointsBtn" class="btn-primary">Изменить баллы</button>
+        </div>
+    </div>
+</main>
+
+<footer class="footer">
+    <div class="container">
+        <div class="footer-grid">
+            <div class="footer-col"><h4>RAID Figures</h4><p>Магазин коллекционных фигурок</p><div class="socials"><i class="fab fa-discord"></i><i class="fab fa-telegram"></i><i class="fab fa-instagram"></i></div></div>
+            <div class="footer-col"><h4>Магазин</h4><a href="catalog.html">Каталог</a><a href="preorders.html">Предзаказы</a><a href="promotions.html">Акции</a></div>
+            <div class="footer-col"><h4>Поддержка</h4><a href="returns.html">Возврат</a><a href="faq.html">FAQ</a></div>
+            <div class="footer-col"><h4>Контакты</h4><p><i class="fas fa-phone-alt"></i> +7 (800) 555-35-35</p><p><i class="fas fa-envelope"></i> raidfigures@gmail.com</p></div>
+        </div>
+        <div class="copyright">© 2025 RAID Figures — коллекционируй легенды.</div>
+    </div>
+</footer>
+
+<script>
+    function loadUsers() {
+        const users = JSON.parse(localStorage.getItem('raidUsers') || '[]');
+        const select = document.getElementById('userSelect');
+        select.innerHTML = '<option value="">-- Выберите пользователя --</option>';
+        users.forEach(u => {
+            const option = document.createElement('option');
+            option.value = u.login;
+            option.textContent = `${u.login}${u.login === 'admin' ? ' (admin)' : ''}`;
+            select.appendChild(option);
+        });
+    }
+
+    function getUserExtended(login) {
+        let users = JSON.parse(localStorage.getItem('raidUsersExtended') || '{}');
+        if(!users[login]) users[login] = { bans: [], topicsBanUntil: null, topicsBanPermanent: false, forumPoints: 0 };
+        return users[login];
+    }
+
+    function saveUserExtended(login, data) {
+        let users = JSON.parse(localStorage.getItem('raidUsersExtended') || '{}');
+        users[login] = data;
+        localStorage.setItem('raidUsersExtended', JSON.stringify(users));
+    }
+
+    function showToast(msg) {
+        const existing = document.querySelector('.toast-notify');
+        if(existing) existing.remove();
+        const toast = document.createElement('div');
+        toast.className = 'toast-notify';
+        toast.innerHTML = `<i class="fas fa-info-circle"></i> ${msg}`;
+        document.body.appendChild(toast);
+        setTimeout(() => toast.remove(), 2500);
+    }
+
+    function getSelectedUser() {
+        const select = document.getElementById('userSelect');
+        return select.value;
+    }
+
+    document.getElementById('banType').addEventListener('change', function() {
+        document.getElementById('banDaysGroup').style.display = this.value === 'temporary' ? 'block' : 'none';
+    });
+    document.getElementById('topicsBanType').addEventListener('change', function() {
+        document.getElementById('topicsBanDaysGroup').style.display = this.value === 'temporary' ? 'block' : 'none';
+    });
+
+    document.getElementById('applyBanBtn').addEventListener('click', () => {
+        const login = getSelectedUser();
+        if(!login) { showToast("Выберите пользователя"); return; }
+        const banType = document.getElementById('banType').value;
+        const reason = document.getElementById('banReason').value.trim() || "Нарушение правил";
+        const userData = getUserExtended(login);
+        let banEnd = null;
+        if(banType === 'temporary') {
+            const days = parseInt(document.getElementById('banDays').value);
+            if(isNaN(days)) { showToast("Укажите количество дней"); return; }
+            banEnd = new Date();
+            banEnd.setDate(banEnd.getDate() + days);
+        } else {
+            banEnd = null; // перманентный
+        }
+        userData.bans.push({ type: banType, reason, date: new Date().toISOString(), endDate: banEnd ? banEnd.toISOString() : null });
+        saveUserExtended(login, userData);
+        showToast(`Пользователь ${login} забанен${banEnd ? ` до ${banEnd.toLocaleDateString()}` : ' навсегда'}`);
+    });
+
+    document.getElementById('removeBanBtn').addEventListener('click', () => {
+        const login = getSelectedUser();
+        if(!login) { showToast("Выберите пользователя"); return; }
+        const userData = getUserExtended(login);
+        userData.bans = [];
+        saveUserExtended(login, userData);
+        showToast(`Бан снят с пользователя ${login}`);
+    });
+
+    document.getElementById('applyTopicsBanBtn').addEventListener('click', () => {
+        const login = getSelectedUser();
+        if(!login) { showToast("Выберите пользователя"); return; }
+        const banType = document.getElementById('topicsBanType').value;
+        const userData = getUserExtended(login);
+        if(banType === 'remove') {
+            userData.topicsBanUntil = null;
+            userData.topicsBanPermanent = false;
+            showToast(`Запрет на создание тем снят с ${login}`);
+        } else if(banType === 'permanent') {
+            userData.topicsBanPermanent = true;
+            userData.topicsBanUntil = null;
+            showToast(`Пользователь ${login} навсегда лишён права создавать темы`);
+        } else if(banType === 'temporary') {
+            const days = parseInt(document.getElementById('topicsBanDays').value);
+            if(isNaN(days)) { showToast("Укажите количество дней"); return; }
+            const until = new Date();
+            until.setDate(until.getDate() + days);
+            userData.topicsBanUntil = until.toISOString();
+            userData.topicsBanPermanent = false;
+            showToast(`Пользователь ${login} не может создавать темы до ${until.toLocaleDateString()}`);
+        }
+        saveUserExtended(login, userData);
+    });
+
+    document.getElementById('applyPointsBtn').addEventListener('click', () => {
+        const login = getSelectedUser();
+        if(!login) { showToast("Выберите пользователя"); return; }
+        const action = document.getElementById('pointsAction').value;
+        let amount = parseInt(document.getElementById('pointsAmount').value);
+        if(isNaN(amount)) amount = 0;
+        const userData = getUserExtended(login);
+        if(action === 'add') userData.forumPoints = (userData.forumPoints || 0) + amount;
+        else userData.forumPoints = Math.max(0, (userData.forumPoints || 0) - amount);
+        saveUserExtended(login, userData);
+        showToast(`${action === 'add' ? 'Начислено' : 'Списано'} ${amount} баллов. Теперь у пользователя ${userData.forumPoints} баллов.`);
+    });
+
+    document.getElementById('logoutBtn').addEventListener('click', () => {
+        localStorage.removeItem('raidUser');
+        window.location.href = 'index.html';
+    });
+
+    loadUsers();
+</script>
+</body>
+</html>
